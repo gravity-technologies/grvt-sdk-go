@@ -26039,6 +26039,8 @@ type Fill struct {
 	RfqID string `json:"rfq_id,omitempty"`
 	// The type of counterparty this fill was matched against (maker quote / resting order / forced-exit netting). Only set for RFQ venue fills; unset otherwise
 	CounterpartyType RfqCounterpartyType `json:"counterparty_type,omitempty"`
+	// The kind of fill: a normal trade, a liquidation, or a settlement against GRVT
+	FillType FillType `json:"fill_type,omitempty"`
 }
 
 func (v Fill) MarshalJSON() ([]byte, error) {
@@ -26111,11 +26113,13 @@ func fieldFill(key []byte) int {
 		return 27
 	case "counterparty_type":
 		return 28
+	case "fill_type":
+		return 29
 	}
 	return wirejson.FoldedIndex(key, foldedFill[:])
 }
 
-var foldedFill = [...]string{"EVENT_TIME", "SUB_ACCOUNT_ID", "INSTRUMENT", "IS_BUYER", "IS_TAKER", "SIZE", "PRICE", "MARK_PRICE", "INDEX_PRICE", "INTEREST_RATE", "FORWARD_PRICE", "REALIZED_PNL", "FEE", "FEE_RATE", "TRADE_ID", "ORDER_ID", "VENUE", "IS_LIQUIDATION", "CLIENT_ORDER_ID", "SIGNER", "BROKER", "IS_RPI", "BUILDER", "BUILDER_FEE_RATE", "BUILDER_FEE", "FEE_CURRENCY", "REPAYMENT_SCENARIO", "RFQ_ID", "COUNTERPARTY_TYPE"}
+var foldedFill = [...]string{"EVENT_TIME", "SUB_ACCOUNT_ID", "INSTRUMENT", "IS_BUYER", "IS_TAKER", "SIZE", "PRICE", "MARK_PRICE", "INDEX_PRICE", "INTEREST_RATE", "FORWARD_PRICE", "REALIZED_PNL", "FEE", "FEE_RATE", "TRADE_ID", "ORDER_ID", "VENUE", "IS_LIQUIDATION", "CLIENT_ORDER_ID", "SIGNER", "BROKER", "IS_RPI", "BUILDER", "BUILDER_FEE_RATE", "BUILDER_FEE", "FEE_CURRENCY", "REPAYMENT_SCENARIO", "RFQ_ID", "COUNTERPARTY_TYPE", "FILL_TYPE"}
 
 func fieldLiteFill(key []byte) int {
 	switch string(key) {
@@ -26177,6 +26181,8 @@ func fieldLiteFill(key []byte) int {
 		return 27
 	case "ct":
 		return 28
+	case "ft":
+		return 29
 	}
 	return -1
 }
@@ -26426,6 +26432,10 @@ func decodeFill(r *wirejson.Reader, v *Fill) error {
 			if err := wirejson.DecodeString(r, &v.CounterpartyType); err != nil {
 				return wirejson.At(err, "Fill", "counterparty_type")
 			}
+		case 29:
+			if err := wirejson.DecodeString(r, &v.FillType); err != nil {
+				return wirejson.At(err, "Fill", "fill_type")
+			}
 		default:
 			if err := r.Skip(); err != nil {
 				return err
@@ -26647,6 +26657,9 @@ func liteFromFill(r *wirejson.Reader, out []byte) ([]byte, error) {
 			out, err = r.AppendRaw(out)
 		case "counterparty_type":
 			out = append(out, "\"ct\":"...)
+			out, err = r.AppendRaw(out)
+		case "fill_type":
+			out = append(out, "\"ft\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("Fill", key)

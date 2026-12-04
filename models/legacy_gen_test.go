@@ -4400,6 +4400,7 @@ type legacyFill struct {
 	RepaymentScenario RepaymentScenario   `json:"repayment_scenario"`
 	RfqID             string              `json:"rfq_id,omitempty"`
 	CounterpartyType  RfqCounterpartyType `json:"counterparty_type,omitempty"`
+	FillType          FillType            `json:"fill_type,omitempty"`
 }
 
 func (v *legacyFill) UnmarshalJSON(data []byte) error {
@@ -10827,6 +10828,7 @@ var legacyTable = []legacyModel{
 		{name: "repayment_scenario", lite: "rs", typ: "RepaymentScenario", kind: "enum", list: false, optional: false, nullable: false},
 		{name: "rfq_id", lite: "ri", typ: "uint128", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "counterparty_type", lite: "ct", typ: "RfqCounterpartyType", kind: "enum", list: false, optional: true, nullable: false},
+		{name: "fill_type", lite: "ft", typ: "FillType", kind: "enum", list: false, optional: true, nullable: false},
 	}},
 	{name: "FundingAccountSummary", fresh: func() (any, any) { return new(FundingAccountSummary), new(legacyFundingAccountSummary) }, fast: func(b []byte, v any) error { return unmarshalFundingAccountSummary(b, v.(*FundingAccountSummary)) }, lite: func(b []byte, v any) error { return unmarshalLiteFundingAccountSummary(b, v.(*FundingAccountSummary)) }, toLite: wirejson.ToLite[FundingAccountSummary], fields: []legacyField{
 		{name: "main_account_id", lite: "ma", typ: "address", kind: "primitive", list: false, optional: false, nullable: false},
@@ -11962,6 +11964,7 @@ var legacyEnums = map[string][]string{
 	"CandlestickType":               {"TRADE", "MARK", "INDEX", "MID"},
 	"ChasePriceMode":                {"BEST_BID_ASK"},
 	"DayOfWeek":                     {"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"},
+	"FillType":                      {"UNSPECIFIED", "TRADE", "LIQUIDATION", "POSITION_DUST_SETTLEMENT", "DELISTING_SETTLEMENT", "SPOT_DUST_SETTLEMENT", "REPAYMENT_SETTLEMENT"},
 	"FundingRateAggregationType":    {"FUNDING_INTERVAL", "ONE_HOURLY", "FOUR_HOURLY", "EIGHT_HOURLY"},
 	"InstrumentSettlementPeriod":    {"PERPETUAL", "DAILY", "WEEKLY", "MONTHLY", "QUARTERLY"},
 	"InstrumentStatus":              {"ACTIVE", "REDUCE_ONLY", "MAINTENANCE", "HALTED", "CLOSED", "PENDING", "DELISTED"},

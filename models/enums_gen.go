@@ -403,6 +403,53 @@ func (e DayOfWeek) Code() (int64, bool) {
 // String returns the wire value.
 func (e DayOfWeek) String() string { return string(e) }
 
+// FillType What kind of fill this is.
+type FillType string
+
+const (
+	// FillTypeUnspecified Fills that predate this field. Use `is_liquidation` for those
+	FillTypeUnspecified FillType = "UNSPECIFIED"
+	// FillTypeTrade A normal trade. Also covers derisk fills and the counterparty of a liquidation
+	FillTypeTrade FillType = "TRADE"
+	// FillTypeLiquidation The account was liquidated. Set on the liquidated account's fills only
+	FillTypeLiquidation FillType = "LIQUIDATION"
+	// FillTypePositionDustSettlement A dust position closed against GRVT on a live instrument
+	FillTypePositionDustSettlement FillType = "POSITION_DUST_SETTLEMENT"
+	// FillTypeDelistingSettlement A position closed against GRVT on a delisted instrument
+	FillTypeDelistingSettlement FillType = "DELISTING_SETTLEMENT"
+	// FillTypeSpotDustSettlement Dust spot balances converted against GRVT
+	FillTypeSpotDustSettlement FillType = "SPOT_DUST_SETTLEMENT"
+	// FillTypeRepaymentSettlement A spot conversion that repays a borrowed balance, manual or automatic, including the auto-exchange of an account under maintenance margin
+	FillTypeRepaymentSettlement FillType = "REPAYMENT_SETTLEMENT"
+)
+
+// FillTypeValues lists every value this SDK knows.
+var FillTypeValues = []FillType{FillTypeUnspecified, FillTypeTrade, FillTypeLiquidation, FillTypePositionDustSettlement, FillTypeDelistingSettlement, FillTypeSpotDustSettlement, FillTypeRepaymentSettlement}
+
+// Code is the integer used when signing; false for a value this SDK does not know.
+func (e FillType) Code() (int64, bool) {
+	switch e {
+	case FillTypeUnspecified:
+		return 0, true
+	case FillTypeTrade:
+		return 1, true
+	case FillTypeLiquidation:
+		return 2, true
+	case FillTypePositionDustSettlement:
+		return 3, true
+	case FillTypeDelistingSettlement:
+		return 4, true
+	case FillTypeSpotDustSettlement:
+		return 5, true
+	case FillTypeRepaymentSettlement:
+		return 6, true
+	}
+	return 0, false
+}
+
+// String returns the wire value.
+func (e FillType) String() string { return string(e) }
+
 // FundingRateAggregationType Specifies different methods of aggregating historical funding rates
 type FundingRateAggregationType string
 
