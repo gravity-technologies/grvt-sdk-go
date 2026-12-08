@@ -33558,6 +33558,8 @@ type SubAccount struct {
 	MarginBalance Decimal `json:"margin_balance"`
 	// Whether algo trading is enabled for this sub account
 	AlgoTradingEnabled bool `json:"algo_trading_enabled"`
+	// Loan-to-value of the cross wallet, in percent: total borrowed value divided by total collateral value, each adjusted by the auto-exchange fee.
+	Ltv *Decimal `json:"ltv,omitempty"`
 }
 
 func (v SubAccount) MarshalJSON() ([]byte, error) {
@@ -33614,11 +33616,13 @@ func fieldSubAccount(key []byte) int {
 		return 19
 	case "algo_trading_enabled":
 		return 20
+	case "ltv":
+		return 21
 	}
 	return wirejson.FoldedIndex(key, foldedSubAccount[:])
 }
 
-var foldedSubAccount = [...]string{"EVENT_TIME", "SUB_ACCOUNT_ID", "MARGIN_TYPE", "SETTLE_CURRENCY", "UNREALIZED_PNL", "TOTAL_EQUITY", "INITIAL_MARGIN", "MAINTENANCE_MARGIN", "AVAILABLE_BALANCE", "SPOT_BALANCES", "POSITIONS", "SETTLE_INDEX_PRICE", "IS_VAULT", "VAULT_IM_ADDITIONS", "DERISK_MARGIN", "DERISK_TO_MAINTENANCE_MARGIN_RATIO", "TOTAL_CROSS_EQUITY", "CROSS_UNREALIZED_PNL", "SUB_ACCOUNT_MODE", "MARGIN_BALANCE", "ALGO_TRADING_ENABLED"}
+var foldedSubAccount = [...]string{"EVENT_TIME", "SUB_ACCOUNT_ID", "MARGIN_TYPE", "SETTLE_CURRENCY", "UNREALIZED_PNL", "TOTAL_EQUITY", "INITIAL_MARGIN", "MAINTENANCE_MARGIN", "AVAILABLE_BALANCE", "SPOT_BALANCES", "POSITIONS", "SETTLE_INDEX_PRICE", "IS_VAULT", "VAULT_IM_ADDITIONS", "DERISK_MARGIN", "DERISK_TO_MAINTENANCE_MARGIN_RATIO", "TOTAL_CROSS_EQUITY", "CROSS_UNREALIZED_PNL", "SUB_ACCOUNT_MODE", "MARGIN_BALANCE", "ALGO_TRADING_ENABLED", "LTV"}
 
 func fieldLiteSubAccount(key []byte) int {
 	switch string(key) {
@@ -33664,6 +33668,8 @@ func fieldLiteSubAccount(key []byte) int {
 		return 19
 	case "at":
 		return 20
+	case "l":
+		return 21
 	}
 	return -1
 }
@@ -33855,6 +33861,10 @@ func decodeSubAccount(r *wirejson.Reader, v *SubAccount) error {
 			if err := wirejson.DecodeBool(r, &v.AlgoTradingEnabled); err != nil {
 				return wirejson.At(err, "SubAccount", "algo_trading_enabled")
 			}
+		case 21:
+			if err := decodeDecimalPtr(r, &v.Ltv); err != nil {
+				return wirejson.At(err, "SubAccount", "ltv")
+			}
 		default:
 			if err := r.Skip(); err != nil {
 				return err
@@ -34037,6 +34047,9 @@ func liteFromSubAccount(r *wirejson.Reader, out []byte) ([]byte, error) {
 			out, err = r.AppendRaw(out)
 		case "algo_trading_enabled":
 			out = append(out, "\"at\":"...)
+			out, err = r.AppendRaw(out)
+		case "ltv":
+			out = append(out, "\"l\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("SubAccount", key)
