@@ -12,7 +12,7 @@ go get github.com/gravity-technologies/grvt-sdk-go
 ```
 
 The SDK is in preview: any 0.x release can change the API, and your `go.mod` pins the version you get. Needs
-Go 1.27.4 or newer.
+Go 1.27.5 or newer.
 
 ## Quickstart
 
