@@ -1319,8 +1319,6 @@ type AlgoOrderState struct {
 	TradedSize Decimal `json:"traded_size"`
 	// The average fill price across all sub-orders
 	AvgFillPrice Decimal `json:"avg_fill_price"`
-	// Time at which the algo order was triggered in unix nanoseconds, 0 if not triggered yet
-	TriggerTime *time.Time `json:"trigger_time,omitempty"`
 	// Time at which the algo order was updated by GRVT in unix nanoseconds
 	UpdateTime time.Time `json:"update_time"`
 	// Chase order state. Set only when the algo order type is CHASE
@@ -1333,11 +1331,9 @@ func (v AlgoOrderState) MarshalJSON() ([]byte, error) {
 	type alias AlgoOrderState
 	wire := struct {
 		*alias
-		TriggerTime *wireTimestamp `json:"trigger_time,omitempty"`
-		UpdateTime  wireTimestamp  `json:"update_time"`
+		UpdateTime wireTimestamp `json:"update_time"`
 	}{alias: (*alias)(&v),
-		TriggerTime: (*wireTimestamp)(v.TriggerTime),
-		UpdateTime:  wireTimestamp(v.UpdateTime),
+		UpdateTime: wireTimestamp(v.UpdateTime),
 	}
 	return json.Marshal(wire)
 }
@@ -1351,19 +1347,17 @@ func fieldAlgoOrderState(key []byte) int {
 		return 2
 	case "avg_fill_price":
 		return 3
-	case "trigger_time":
-		return 4
 	case "update_time":
-		return 5
+		return 4
 	case "chase":
-		return 6
+		return 5
 	case "last_sub_order_id":
-		return 7
+		return 6
 	}
 	return wirejson.FoldedIndex(key, foldedAlgoOrderState[:])
 }
 
-var foldedAlgoOrderState = [...]string{"STATUS", "REJECT_REASON", "TRADED_SIZE", "AVG_FILL_PRICE", "TRIGGER_TIME", "UPDATE_TIME", "CHASE", "LAST_SUB_ORDER_ID"}
+var foldedAlgoOrderState = [...]string{"STATUS", "REJECT_REASON", "TRADED_SIZE", "AVG_FILL_PRICE", "UPDATE_TIME", "CHASE", "LAST_SUB_ORDER_ID"}
 
 func fieldLiteAlgoOrderState(key []byte) int {
 	switch string(key) {
@@ -1375,14 +1369,12 @@ func fieldLiteAlgoOrderState(key []byte) int {
 		return 2
 	case "af":
 		return 3
-	case "tt":
-		return 4
 	case "ut":
-		return 5
+		return 4
 	case "c":
-		return 6
+		return 5
 	case "ls":
-		return 7
+		return 6
 	}
 	return -1
 }
@@ -1453,23 +1445,19 @@ func decodeAlgoOrderState(r *wirejson.Reader, v *AlgoOrderState) error {
 				return wirejson.At(err, "AlgoOrderState", "avg_fill_price")
 			}
 		case 4:
-			if err := wirejson.DecodeTimePtr(r, &v.TriggerTime); err != nil {
-				return wirejson.At(err, "AlgoOrderState", "trigger_time")
-			}
-		case 5:
-			seen |= 1 << 5
+			seen |= 1 << 4
 			if r.Next() == 'n' {
 				return wirejson.At(wirejson.ErrNull, "AlgoOrderState", "update_time")
 			}
 			if err := wirejson.DecodeTime(r, &v.UpdateTime); err != nil {
 				return wirejson.At(err, "AlgoOrderState", "update_time")
 			}
-		case 6:
+		case 5:
 			if err := decodeChaseOrderStatePtr(r, &v.Chase); err != nil {
 				return wirejson.At(err, "AlgoOrderState", "chase")
 			}
-		case 7:
-			seen |= 1 << 7
+		case 6:
+			seen |= 1 << 6
 			if r.Next() == 'n' {
 				return wirejson.At(wirejson.ErrNull, "AlgoOrderState", "last_sub_order_id")
 			}
@@ -1494,10 +1482,10 @@ func decodeAlgoOrderState(r *wirejson.Reader, v *AlgoOrderState) error {
 	if seen&(1<<3) == 0 {
 		return missingJSONField("AlgoOrderState.avg_fill_price")
 	}
-	if seen&(1<<5) == 0 {
+	if seen&(1<<4) == 0 {
 		return missingJSONField("AlgoOrderState.update_time")
 	}
-	if seen&(1<<7) == 0 {
+	if seen&(1<<6) == 0 {
 		return missingJSONField("AlgoOrderState.last_sub_order_id")
 	}
 	*out = *v
@@ -1568,9 +1556,6 @@ func liteFromAlgoOrderState(r *wirejson.Reader, out []byte) ([]byte, error) {
 			out, err = r.AppendRaw(out)
 		case "avg_fill_price":
 			out = append(out, "\"af\":"...)
-			out, err = r.AppendRaw(out)
-		case "trigger_time":
-			out = append(out, "\"tt\":"...)
 			out, err = r.AppendRaw(out)
 		case "update_time":
 			out = append(out, "\"ut\":"...)

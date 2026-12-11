@@ -253,7 +253,6 @@ type legacyAlgoOrderState struct {
 	RejectReason   OrderRejectReason      `json:"reject_reason"`
 	TradedSize     Decimal                `json:"traded_size"`
 	AvgFillPrice   Decimal                `json:"avg_fill_price"`
-	TriggerTime    *time.Time             `json:"trigger_time,omitempty"`
 	UpdateTime     time.Time              `json:"update_time"`
 	Chase          *legacyChaseOrderState `json:"chase,omitempty"`
 	LastSubOrderID string                 `json:"last_sub_order_id"`
@@ -268,7 +267,6 @@ func (v *legacyAlgoOrderState) UnmarshalJSON(data []byte) error {
 		RejectReason   requiredField[OrderRejectReason] `json:"reject_reason"`
 		TradedSize     requiredField[Decimal]           `json:"traded_size"`
 		AvgFillPrice   requiredField[Decimal]           `json:"avg_fill_price"`
-		TriggerTime    *wireTimestamp                   `json:"trigger_time,omitempty"`
 		UpdateTime     requiredField[wireTimestamp]     `json:"update_time"`
 		LastSubOrderID requiredField[string]            `json:"last_sub_order_id"`
 	}{alias: &decoded}
@@ -299,7 +297,6 @@ func (v *legacyAlgoOrderState) UnmarshalJSON(data []byte) error {
 		return missingJSONField("AlgoOrderState.last_sub_order_id")
 	}
 	decoded.LastSubOrderID = wire.LastSubOrderID.value
-	decoded.TriggerTime = (*time.Time)(wire.TriggerTime)
 	*v = legacyAlgoOrderState(decoded)
 	return nil
 }
@@ -9707,7 +9704,6 @@ var legacyTable = []legacyModel{
 		{name: "reject_reason", lite: "rr", typ: "OrderRejectReason", kind: "enum", list: false, optional: false, nullable: false},
 		{name: "traded_size", lite: "ts", typ: "string", kind: "decimal", list: false, optional: false, nullable: false},
 		{name: "avg_fill_price", lite: "af", typ: "string", kind: "decimal", list: false, optional: false, nullable: false},
-		{name: "trigger_time", lite: "tt", typ: "timestamp", kind: "timestamp", list: false, optional: true, nullable: false},
 		{name: "update_time", lite: "ut", typ: "timestamp", kind: "timestamp", list: false, optional: false, nullable: false},
 		{name: "chase", lite: "c", typ: "ChaseOrderState", kind: "struct", list: false, optional: true, nullable: false},
 		{name: "last_sub_order_id", lite: "ls", typ: "uint128", kind: "primitive", list: false, optional: false, nullable: false},
