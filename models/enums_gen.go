@@ -409,7 +409,7 @@ type FillType string
 const (
 	// FillTypeUnspecified Fills that predate this field. Use `is_liquidation` for those
 	FillTypeUnspecified FillType = "UNSPECIFIED"
-	// FillTypeTrade A normal trade. Also covers derisk fills and the counterparty of a liquidation
+	// FillTypeTrade A normal trade. Also covers derisk fills
 	FillTypeTrade FillType = "TRADE"
 	// FillTypeLiquidation The account was liquidated. Set on the liquidated account's fills only
 	FillTypeLiquidation FillType = "LIQUIDATION"
