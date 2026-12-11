@@ -321,6 +321,10 @@ const (
 	CodeInvalidCandlestickTypeForSpot = 3042
 	// CodeInvalidCandlestickTypeForStablePerp is 3043 (HTTP 400): Candlestick type not supported for this instrument
 	CodeInvalidCandlestickTypeForStablePerp = 3043
+	// CodeInstrumentsFilterConflict is 3050 (HTTP 400): Instruments filter cannot be combined with the instrument, kind, base or quote filters
+	CodeInstrumentsFilterConflict = 3050
+	// CodeTooManyInstruments is 3051 (HTTP 400): Instruments filter has too many instruments
+	CodeTooManyInstruments = 3051
 	// CodeInsufficientBalanceToTransfer is 4000 (HTTP 400): Insufficient balance to complete transfer
 	CodeInsufficientBalanceToTransfer = 4000
 	// CodeTransferFailedReasonUnrefined is 4002 (HTTP 400): Transfer failed with an unrefined failure reason, please report to GRVT
@@ -663,6 +667,8 @@ var errorTable = ErrorTable{
 	{Code: CodeInvalidCandlestickType, Name: "InvalidCandlestickType", Status: 400, Message: "Candlestick type is invalid", Retryable: false},
 	{Code: CodeInvalidCandlestickTypeForSpot, Name: "InvalidCandlestickTypeForSpot", Status: 400, Message: "Candlestick type is not applicable for spot instruments", Retryable: false},
 	{Code: CodeInvalidCandlestickTypeForStablePerp, Name: "InvalidCandlestickTypeForStablePerp", Status: 400, Message: "Candlestick type not supported for this instrument", Retryable: false},
+	{Code: CodeInstrumentsFilterConflict, Name: "InstrumentsFilterConflict", Status: 400, Message: "Instruments filter cannot be combined with the instrument, kind, base or quote filters", Retryable: false},
+	{Code: CodeTooManyInstruments, Name: "TooManyInstruments", Status: 400, Message: "Instruments filter has too many instruments", Retryable: false},
 	{Code: CodeInsufficientBalanceToTransfer, Name: "InsufficientBalanceToTransfer", Status: 400, Message: "Insufficient balance to complete transfer", Retryable: false},
 	{Code: CodeTransferFailedReasonUnrefined, Name: "TransferFailedReasonUnrefined", Status: 400, Message: "Transfer failed with an unrefined failure reason, please report to GRVT", Retryable: false},
 	{Code: CodeBothTransferWalletTypeMustBeProvided, Name: "BothTransferWalletTypeMustBeProvided", Status: 400, Message: "Both transfer wallet types must be provided", Retryable: false},

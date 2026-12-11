@@ -666,6 +666,7 @@ type legacyApiCancelAllOrdersRequest struct {
 	Kind         []Kind   `json:"kind,omitempty"`
 	Base         []string `json:"base,omitempty"`
 	Quote        []string `json:"quote,omitempty"`
+	Instruments  []string `json:"instruments,omitempty"`
 }
 
 func (v *legacyApiCancelAllOrdersRequest) UnmarshalJSON(data []byte) error {
@@ -1123,6 +1124,7 @@ type legacyApiFillHistoryRequest struct {
 	EndTime      *time.Time `json:"end_time,omitempty"`
 	Limit        *uint32    `json:"limit,omitempty"`
 	Cursor       string     `json:"cursor,omitempty"`
+	Instruments  []string   `json:"instruments,omitempty"`
 }
 
 func (v *legacyApiFillHistoryRequest) UnmarshalJSON(data []byte) error {
@@ -1214,6 +1216,7 @@ type legacyApiFundingPaymentHistoryRequest struct {
 	Kind         []Kind     `json:"kind,omitempty"`
 	Base         []string   `json:"base,omitempty"`
 	Quote        []string   `json:"quote,omitempty"`
+	Instruments  []string   `json:"instruments,omitempty"`
 }
 
 func (v *legacyApiFundingPaymentHistoryRequest) UnmarshalJSON(data []byte) error {
@@ -2068,6 +2071,7 @@ type legacyApiOpenOrdersRequest struct {
 	Kind         []Kind   `json:"kind,omitempty"`
 	Base         []string `json:"base,omitempty"`
 	Quote        []string `json:"quote,omitempty"`
+	Instruments  []string `json:"instruments,omitempty"`
 }
 
 func (v *legacyApiOpenOrdersRequest) UnmarshalJSON(data []byte) error {
@@ -2120,6 +2124,7 @@ type legacyApiOrderHistoryRequest struct {
 	EndTime      *time.Time `json:"end_time,omitempty"`
 	Limit        *uint32    `json:"limit,omitempty"`
 	Cursor       string     `json:"cursor,omitempty"`
+	Instruments  []string   `json:"instruments,omitempty"`
 }
 
 func (v *legacyApiOrderHistoryRequest) UnmarshalJSON(data []byte) error {
@@ -2368,6 +2373,7 @@ type legacyApiPositionHistoryRequest struct {
 	IsLong       *bool                 `json:"is_long,omitempty"`
 	IsShort      *bool                 `json:"is_short,omitempty"`
 	MarginType   []PositionMarginType  `json:"margin_type,omitempty"`
+	Instruments  []string              `json:"instruments,omitempty"`
 }
 
 func (v *legacyApiPositionHistoryRequest) UnmarshalJSON(data []byte) error {
@@ -9825,6 +9831,7 @@ var legacyTable = []legacyModel{
 		{name: "kind", lite: "k", typ: "Kind", kind: "enum", list: true, optional: true, nullable: true},
 		{name: "base", lite: "b", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
 		{name: "quote", lite: "q", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
+		{name: "instruments", lite: "i", typ: "asset", kind: "primitive", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiCancelOnDisconnectRequest", fresh: func() (any, any) { return new(ApiCancelOnDisconnectRequest), new(legacyApiCancelOnDisconnectRequest) }, fast: func(b []byte, v any) error {
 		return unmarshalApiCancelOnDisconnectRequest(b, v.(*ApiCancelOnDisconnectRequest))
@@ -9937,6 +9944,7 @@ var legacyTable = []legacyModel{
 		{name: "end_time", lite: "et", typ: "timestamp", kind: "timestamp", list: false, optional: true, nullable: false},
 		{name: "limit", lite: "l", typ: "uint32", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "cursor", lite: "c", typ: "string", kind: "primitive", list: false, optional: true, nullable: false},
+		{name: "instruments", lite: "i", typ: "asset", kind: "primitive", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiFillHistoryResponse", fresh: func() (any, any) { return new(ApiFillHistoryResponse), new(legacyApiFillHistoryResponse) }, fast: func(b []byte, v any) error { return unmarshalApiFillHistoryResponse(b, v.(*ApiFillHistoryResponse)) }, lite: func(b []byte, v any) error {
 		return unmarshalLiteApiFillHistoryResponse(b, v.(*ApiFillHistoryResponse))
@@ -9970,6 +9978,7 @@ var legacyTable = []legacyModel{
 		{name: "kind", lite: "k", typ: "Kind", kind: "enum", list: true, optional: true, nullable: true},
 		{name: "base", lite: "b", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
 		{name: "quote", lite: "q", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
+		{name: "instruments", lite: "i1", typ: "asset", kind: "primitive", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiFundingPaymentHistoryResponse", fresh: func() (any, any) {
 		return new(ApiFundingPaymentHistoryResponse), new(legacyApiFundingPaymentHistoryResponse)
@@ -10243,6 +10252,7 @@ var legacyTable = []legacyModel{
 		{name: "kind", lite: "k", typ: "Kind", kind: "enum", list: true, optional: true, nullable: true},
 		{name: "base", lite: "b", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
 		{name: "quote", lite: "q", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
+		{name: "instruments", lite: "i", typ: "asset", kind: "primitive", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiOpenOrdersResponse", fresh: func() (any, any) { return new(ApiOpenOrdersResponse), new(legacyApiOpenOrdersResponse) }, fast: func(b []byte, v any) error { return unmarshalApiOpenOrdersResponse(b, v.(*ApiOpenOrdersResponse)) }, lite: func(b []byte, v any) error { return unmarshalLiteApiOpenOrdersResponse(b, v.(*ApiOpenOrdersResponse)) }, toLite: wirejson.ToLite[ApiOpenOrdersResponse], fields: []legacyField{
 		{name: "result", lite: "r", typ: "Order", kind: "struct", list: true, optional: false, nullable: true},
@@ -10258,6 +10268,7 @@ var legacyTable = []legacyModel{
 		{name: "end_time", lite: "et", typ: "timestamp", kind: "timestamp", list: false, optional: true, nullable: false},
 		{name: "limit", lite: "l", typ: "uint32", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "cursor", lite: "c", typ: "string", kind: "primitive", list: false, optional: true, nullable: false},
+		{name: "instruments", lite: "i", typ: "asset", kind: "primitive", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiOrderHistoryResponse", fresh: func() (any, any) { return new(ApiOrderHistoryResponse), new(legacyApiOrderHistoryResponse) }, fast: func(b []byte, v any) error { return unmarshalApiOrderHistoryResponse(b, v.(*ApiOrderHistoryResponse)) }, lite: func(b []byte, v any) error {
 		return unmarshalLiteApiOrderHistoryResponse(b, v.(*ApiOrderHistoryResponse))
@@ -10323,6 +10334,7 @@ var legacyTable = []legacyModel{
 		{name: "is_long", lite: "il", typ: "bool", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "is_short", lite: "is", typ: "bool", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "margin_type", lite: "mt", typ: "PositionMarginType", kind: "enum", list: true, optional: true, nullable: true},
+		{name: "instruments", lite: "i", typ: "asset", kind: "primitive", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiPositionHistoryResponse", fresh: func() (any, any) { return new(ApiPositionHistoryResponse), new(legacyApiPositionHistoryResponse) }, fast: func(b []byte, v any) error {
 		return unmarshalApiPositionHistoryResponse(b, v.(*ApiPositionHistoryResponse))

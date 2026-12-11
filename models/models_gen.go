@@ -3862,6 +3862,8 @@ type ApiCancelAllOrdersRequest struct {
 	Base []string `json:"base,omitempty"`
 	// The quote filter to apply. If nil, this defaults to all quotes. Otherwise, only entries matching the filter will be cancelled
 	Quote []string `json:"quote,omitempty"`
+	// The instrument filter to apply, as exact instrument names. If nil, this defaults to all instruments. Otherwise, only entries matching the filter will be...
+	Instruments []string `json:"instruments,omitempty"`
 }
 
 func fieldApiCancelAllOrdersRequest(key []byte) int {
@@ -3874,11 +3876,13 @@ func fieldApiCancelAllOrdersRequest(key []byte) int {
 		return 2
 	case "quote":
 		return 3
+	case "instruments":
+		return 4
 	}
 	return wirejson.FoldedIndex(key, foldedApiCancelAllOrdersRequest[:])
 }
 
-var foldedApiCancelAllOrdersRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE"}
+var foldedApiCancelAllOrdersRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE", "INSTRUMENTS"}
 
 func fieldLiteApiCancelAllOrdersRequest(key []byte) int {
 	switch string(key) {
@@ -3890,6 +3894,8 @@ func fieldLiteApiCancelAllOrdersRequest(key []byte) int {
 		return 2
 	case "q":
 		return 3
+	case "i":
+		return 4
 	}
 	return -1
 }
@@ -3946,6 +3952,10 @@ func decodeApiCancelAllOrdersRequest(r *wirejson.Reader, v *ApiCancelAllOrdersRe
 		case 3:
 			if err := wirejson.DecodeStringList(r, &v.Quote); err != nil {
 				return wirejson.At(err, "ApiCancelAllOrdersRequest", "quote")
+			}
+		case 4:
+			if err := wirejson.DecodeStringList(r, &v.Instruments); err != nil {
+				return wirejson.At(err, "ApiCancelAllOrdersRequest", "instruments")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -4026,6 +4036,9 @@ func liteFromApiCancelAllOrdersRequest(r *wirejson.Reader, out []byte) ([]byte, 
 			out, err = r.AppendRaw(out)
 		case "quote":
 			out = append(out, "\"q\":"...)
+			out, err = r.AppendRaw(out)
+		case "instruments":
+			out = append(out, "\"i\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiCancelAllOrdersRequest", key)
@@ -6701,6 +6714,8 @@ type ApiFillHistoryRequest struct {
 	Limit *uint32 `json:"limit,omitempty"`
 	// The cursor to indicate when to start the query from
 	Cursor string `json:"cursor,omitempty"`
+	// The instrument filter to apply, as exact instrument names. If nil, this defaults to all instruments. Otherwise, only entries matching the filter will be...
+	Instruments []string `json:"instruments,omitempty"`
 }
 
 func (v ApiFillHistoryRequest) MarshalJSON() ([]byte, error) {
@@ -6733,11 +6748,13 @@ func fieldApiFillHistoryRequest(key []byte) int {
 		return 6
 	case "cursor":
 		return 7
+	case "instruments":
+		return 8
 	}
 	return wirejson.FoldedIndex(key, foldedApiFillHistoryRequest[:])
 }
 
-var foldedApiFillHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE", "START_TIME", "END_TIME", "LIMIT", "CURSOR"}
+var foldedApiFillHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE", "START_TIME", "END_TIME", "LIMIT", "CURSOR", "INSTRUMENTS"}
 
 func fieldLiteApiFillHistoryRequest(key []byte) int {
 	switch string(key) {
@@ -6757,6 +6774,8 @@ func fieldLiteApiFillHistoryRequest(key []byte) int {
 		return 6
 	case "c":
 		return 7
+	case "i":
+		return 8
 	}
 	return -1
 }
@@ -6829,6 +6848,10 @@ func decodeApiFillHistoryRequest(r *wirejson.Reader, v *ApiFillHistoryRequest) e
 		case 7:
 			if err := wirejson.DecodeString(r, &v.Cursor); err != nil {
 				return wirejson.At(err, "ApiFillHistoryRequest", "cursor")
+			}
+		case 8:
+			if err := wirejson.DecodeStringList(r, &v.Instruments); err != nil {
+				return wirejson.At(err, "ApiFillHistoryRequest", "instruments")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -6921,6 +6944,9 @@ func liteFromApiFillHistoryRequest(r *wirejson.Reader, out []byte) ([]byte, erro
 			out, err = r.AppendRaw(out)
 		case "cursor":
 			out = append(out, "\"c\":"...)
+			out, err = r.AppendRaw(out)
+		case "instruments":
+			out = append(out, "\"i\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiFillHistoryRequest", key)
@@ -7284,6 +7310,8 @@ type ApiFundingPaymentHistoryRequest struct {
 	Base []string `json:"base,omitempty"`
 	// The quote filter to apply. If nil, this defaults to all quotes. Otherwise, only entries matching the filter will be returned
 	Quote []string `json:"quote,omitempty"`
+	// The instrument filter to apply, as exact instrument names. If nil, this defaults to all instruments. Otherwise, only entries matching the filter will be...
+	Instruments []string `json:"instruments,omitempty"`
 }
 
 func (v ApiFundingPaymentHistoryRequest) MarshalJSON() ([]byte, error) {
@@ -7318,11 +7346,13 @@ func fieldApiFundingPaymentHistoryRequest(key []byte) int {
 		return 7
 	case "quote":
 		return 8
+	case "instruments":
+		return 9
 	}
 	return wirejson.FoldedIndex(key, foldedApiFundingPaymentHistoryRequest[:])
 }
 
-var foldedApiFundingPaymentHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "INSTRUMENT", "START_TIME", "END_TIME", "LIMIT", "CURSOR", "KIND", "BASE", "QUOTE"}
+var foldedApiFundingPaymentHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "INSTRUMENT", "START_TIME", "END_TIME", "LIMIT", "CURSOR", "KIND", "BASE", "QUOTE", "INSTRUMENTS"}
 
 func fieldLiteApiFundingPaymentHistoryRequest(key []byte) int {
 	switch string(key) {
@@ -7344,6 +7374,8 @@ func fieldLiteApiFundingPaymentHistoryRequest(key []byte) int {
 		return 7
 	case "q":
 		return 8
+	case "i1":
+		return 9
 	}
 	return -1
 }
@@ -7420,6 +7452,10 @@ func decodeApiFundingPaymentHistoryRequest(r *wirejson.Reader, v *ApiFundingPaym
 		case 8:
 			if err := wirejson.DecodeStringList(r, &v.Quote); err != nil {
 				return wirejson.At(err, "ApiFundingPaymentHistoryRequest", "quote")
+			}
+		case 9:
+			if err := wirejson.DecodeStringList(r, &v.Instruments); err != nil {
+				return wirejson.At(err, "ApiFundingPaymentHistoryRequest", "instruments")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -7515,6 +7551,9 @@ func liteFromApiFundingPaymentHistoryRequest(r *wirejson.Reader, out []byte) ([]
 			out, err = r.AppendRaw(out)
 		case "quote":
 			out = append(out, "\"q\":"...)
+			out, err = r.AppendRaw(out)
+		case "instruments":
+			out = append(out, "\"i1\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiFundingPaymentHistoryRequest", key)
@@ -13032,6 +13071,8 @@ type ApiOpenOrdersRequest struct {
 	Base []string `json:"base,omitempty"`
 	// The quote filter to apply. If nil, this defaults to all quotes. Otherwise, only entries matching the filter will be returned
 	Quote []string `json:"quote,omitempty"`
+	// The instrument filter to apply, as exact instrument names. If nil, this defaults to all instruments. Otherwise, only entries matching the filter will be...
+	Instruments []string `json:"instruments,omitempty"`
 }
 
 func fieldApiOpenOrdersRequest(key []byte) int {
@@ -13044,11 +13085,13 @@ func fieldApiOpenOrdersRequest(key []byte) int {
 		return 2
 	case "quote":
 		return 3
+	case "instruments":
+		return 4
 	}
 	return wirejson.FoldedIndex(key, foldedApiOpenOrdersRequest[:])
 }
 
-var foldedApiOpenOrdersRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE"}
+var foldedApiOpenOrdersRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE", "INSTRUMENTS"}
 
 func fieldLiteApiOpenOrdersRequest(key []byte) int {
 	switch string(key) {
@@ -13060,6 +13103,8 @@ func fieldLiteApiOpenOrdersRequest(key []byte) int {
 		return 2
 	case "q":
 		return 3
+	case "i":
+		return 4
 	}
 	return -1
 }
@@ -13116,6 +13161,10 @@ func decodeApiOpenOrdersRequest(r *wirejson.Reader, v *ApiOpenOrdersRequest) err
 		case 3:
 			if err := wirejson.DecodeStringList(r, &v.Quote); err != nil {
 				return wirejson.At(err, "ApiOpenOrdersRequest", "quote")
+			}
+		case 4:
+			if err := wirejson.DecodeStringList(r, &v.Instruments); err != nil {
+				return wirejson.At(err, "ApiOpenOrdersRequest", "instruments")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -13196,6 +13245,9 @@ func liteFromApiOpenOrdersRequest(r *wirejson.Reader, out []byte) ([]byte, error
 			out, err = r.AppendRaw(out)
 		case "quote":
 			out = append(out, "\"q\":"...)
+			out, err = r.AppendRaw(out)
+		case "instruments":
+			out = append(out, "\"i\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiOpenOrdersRequest", key)
@@ -13368,6 +13420,8 @@ type ApiOrderHistoryRequest struct {
 	Limit *uint32 `json:"limit,omitempty"`
 	// The cursor to indicate when to start the query from
 	Cursor string `json:"cursor,omitempty"`
+	// The instrument filter to apply, as exact instrument names. If nil, this defaults to all instruments. Otherwise, only entries matching the filter will be...
+	Instruments []string `json:"instruments,omitempty"`
 }
 
 func (v ApiOrderHistoryRequest) MarshalJSON() ([]byte, error) {
@@ -13400,11 +13454,13 @@ func fieldApiOrderHistoryRequest(key []byte) int {
 		return 6
 	case "cursor":
 		return 7
+	case "instruments":
+		return 8
 	}
 	return wirejson.FoldedIndex(key, foldedApiOrderHistoryRequest[:])
 }
 
-var foldedApiOrderHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE", "START_TIME", "END_TIME", "LIMIT", "CURSOR"}
+var foldedApiOrderHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "KIND", "BASE", "QUOTE", "START_TIME", "END_TIME", "LIMIT", "CURSOR", "INSTRUMENTS"}
 
 func fieldLiteApiOrderHistoryRequest(key []byte) int {
 	switch string(key) {
@@ -13424,6 +13480,8 @@ func fieldLiteApiOrderHistoryRequest(key []byte) int {
 		return 6
 	case "c":
 		return 7
+	case "i":
+		return 8
 	}
 	return -1
 }
@@ -13496,6 +13554,10 @@ func decodeApiOrderHistoryRequest(r *wirejson.Reader, v *ApiOrderHistoryRequest)
 		case 7:
 			if err := wirejson.DecodeString(r, &v.Cursor); err != nil {
 				return wirejson.At(err, "ApiOrderHistoryRequest", "cursor")
+			}
+		case 8:
+			if err := wirejson.DecodeStringList(r, &v.Instruments); err != nil {
+				return wirejson.At(err, "ApiOrderHistoryRequest", "instruments")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -13588,6 +13650,9 @@ func liteFromApiOrderHistoryRequest(r *wirejson.Reader, out []byte) ([]byte, err
 			out, err = r.AppendRaw(out)
 		case "cursor":
 			out = append(out, "\"c\":"...)
+			out, err = r.AppendRaw(out)
+		case "instruments":
+			out = append(out, "\"i\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiOrderHistoryRequest", key)
@@ -14677,6 +14742,8 @@ type ApiPositionHistoryRequest struct {
 	IsShort *bool `json:"is_short,omitempty"`
 	// The margin type filter to apply. If nil, this defaults to all margin types. Otherwise, only positions matching the filter will be returned
 	MarginType []PositionMarginType `json:"margin_type,omitempty"`
+	// The instrument filter to apply, as exact instrument names. If nil, this defaults to all instruments. Otherwise, only positions matching the filter will be...
+	Instruments []string `json:"instruments,omitempty"`
 }
 
 func (v ApiPositionHistoryRequest) MarshalJSON() ([]byte, error) {
@@ -14717,11 +14784,13 @@ func fieldApiPositionHistoryRequest(key []byte) int {
 		return 10
 	case "margin_type":
 		return 11
+	case "instruments":
+		return 12
 	}
 	return wirejson.FoldedIndex(key, foldedApiPositionHistoryRequest[:])
 }
 
-var foldedApiPositionHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "START_TIME", "END_TIME", "KIND", "BASE", "QUOTE", "LIMIT", "CURSOR", "STATUS", "IS_LONG", "IS_SHORT", "MARGIN_TYPE"}
+var foldedApiPositionHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "START_TIME", "END_TIME", "KIND", "BASE", "QUOTE", "LIMIT", "CURSOR", "STATUS", "IS_LONG", "IS_SHORT", "MARGIN_TYPE", "INSTRUMENTS"}
 
 func fieldLiteApiPositionHistoryRequest(key []byte) int {
 	switch string(key) {
@@ -14749,6 +14818,8 @@ func fieldLiteApiPositionHistoryRequest(key []byte) int {
 		return 10
 	case "mt":
 		return 11
+	case "i":
+		return 12
 	}
 	return -1
 }
@@ -14837,6 +14908,10 @@ func decodeApiPositionHistoryRequest(r *wirejson.Reader, v *ApiPositionHistoryRe
 		case 11:
 			if err := wirejson.DecodeStringList(r, &v.MarginType); err != nil {
 				return wirejson.At(err, "ApiPositionHistoryRequest", "margin_type")
+			}
+		case 12:
+			if err := wirejson.DecodeStringList(r, &v.Instruments); err != nil {
+				return wirejson.At(err, "ApiPositionHistoryRequest", "instruments")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -14941,6 +15016,9 @@ func liteFromApiPositionHistoryRequest(r *wirejson.Reader, out []byte) ([]byte, 
 			out, err = r.AppendRaw(out)
 		case "margin_type":
 			out = append(out, "\"mt\":"...)
+			out, err = r.AppendRaw(out)
+		case "instruments":
+			out = append(out, "\"i\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiPositionHistoryRequest", key)
