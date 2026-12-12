@@ -54157,6 +54157,101 @@ func unmarshalEdgeLoginError(data []byte, v *EdgeLoginError) error {
 
 func (v *EdgeLoginError) UnmarshalJSON(data []byte) error { return unmarshalEdgeLoginError(data, v) }
 
+// EdgeWalletLoginError is a wire type.
+type EdgeWalletLoginError struct {
+	// HTTP status code, repeated in the body.
+	Status int32 `json:"status"`
+	// Human-readable reason.
+	Message string `json:"message"`
+}
+
+func fieldEdgeWalletLoginError(key []byte) int {
+	switch string(key) {
+	case "status":
+		return 0
+	case "message":
+		return 1
+	}
+	return wirejson.FoldedIndex(key, foldedEdgeWalletLoginError[:])
+}
+
+var foldedEdgeWalletLoginError = [...]string{"STATUS", "MESSAGE"}
+
+func decodeEdgeWalletLoginError(r *wirejson.Reader, v *EdgeWalletLoginError) error {
+	switch r.Next() {
+	case '{':
+	case 'n':
+		if _, err := r.Null(); err != nil {
+			return err
+		}
+		return missingJSONField("EdgeWalletLoginError.status")
+	default:
+		return wirejson.Unexpected[EdgeWalletLoginError](r)
+	}
+	out := v
+	v = new(EdgeWalletLoginError)
+	var seen uint64
+	if err := r.OpenObject(); err != nil {
+		return err
+	}
+	for first := true; ; first = false {
+		key, ok, err := r.Member(first)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			break
+		}
+		switch fieldEdgeWalletLoginError(key) {
+		case 0:
+			seen |= 1 << 0
+			if r.Next() == 'n' {
+				return wirejson.At(wirejson.ErrNull, "EdgeWalletLoginError", "status")
+			}
+			if err := wirejson.DecodeInt(r, &v.Status); err != nil {
+				return wirejson.At(err, "EdgeWalletLoginError", "status")
+			}
+		case 1:
+			seen |= 1 << 1
+			if r.Next() == 'n' {
+				return wirejson.At(wirejson.ErrNull, "EdgeWalletLoginError", "message")
+			}
+			if err := wirejson.DecodeString(r, &v.Message); err != nil {
+				return wirejson.At(err, "EdgeWalletLoginError", "message")
+			}
+		default:
+			if err := r.Skip(); err != nil {
+				return err
+			}
+		}
+	}
+	if seen&(1<<0) == 0 {
+		return missingJSONField("EdgeWalletLoginError.status")
+	}
+	if seen&(1<<1) == 0 {
+		return missingJSONField("EdgeWalletLoginError.message")
+	}
+	*out = *v
+	return nil
+}
+
+func unmarshalEdgeWalletLoginError(data []byte, v *EdgeWalletLoginError) error {
+	r := wirejson.NewReader(data)
+	var out EdgeWalletLoginError
+	if err := decodeEdgeWalletLoginError(&r, &out); err != nil {
+		return r.Fail(err)
+	}
+	if err := r.End(); err != nil {
+		return err
+	}
+	*v = out
+	return nil
+}
+
+func (v *EdgeWalletLoginError) UnmarshalJSON(data []byte) error {
+	return unmarshalEdgeWalletLoginError(data, v)
+}
+
 // EdgeWalletLoginRequest is a wire type.
 type EdgeWalletLoginRequest struct {
 	// Wallet address being logged in.
@@ -56289,6 +56384,7 @@ func init() {
 	wirejson.Register(unmarshalEdgeApiKeyLoginRequest)
 	wirejson.Register(unmarshalEdgeLoginResponse)
 	wirejson.Register(unmarshalEdgeLoginError)
+	wirejson.Register(unmarshalEdgeWalletLoginError)
 	wirejson.Register(unmarshalEdgeWalletLoginRequest)
 	wirejson.Register(unmarshalEdgeWalletLoginResponse)
 }

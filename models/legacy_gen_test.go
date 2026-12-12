@@ -9602,6 +9602,34 @@ func (v *legacyEdgeLoginError) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type legacyEdgeWalletLoginError struct {
+	Status  int32  `json:"status"`
+	Message string `json:"message"`
+}
+
+func (v *legacyEdgeWalletLoginError) UnmarshalJSON(data []byte) error {
+	type alias legacyEdgeWalletLoginError
+	var decoded alias
+	wire := struct {
+		*alias
+		Status  requiredField[int32]  `json:"status"`
+		Message requiredField[string] `json:"message"`
+	}{alias: &decoded}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	if !wire.Status.present {
+		return missingJSONField("EdgeWalletLoginError.status")
+	}
+	decoded.Status = wire.Status.value
+	if !wire.Message.present {
+		return missingJSONField("EdgeWalletLoginError.message")
+	}
+	decoded.Message = wire.Message.value
+	*v = legacyEdgeWalletLoginError(decoded)
+	return nil
+}
+
 type legacyEdgeWalletLoginRequest struct {
 	Address   string          `json:"address"`
 	Signature legacySignature `json:"signature"`
@@ -11953,6 +11981,10 @@ var legacyTable = []legacyModel{
 	{name: "EdgeLoginError", fresh: func() (any, any) { return new(EdgeLoginError), new(legacyEdgeLoginError) }, fast: func(b []byte, v any) error { return unmarshalEdgeLoginError(b, v.(*EdgeLoginError)) }, fields: []legacyField{
 		{name: "status", lite: "", typ: "string", kind: "primitive", list: false, optional: false, nullable: false},
 		{name: "error", lite: "", typ: "string", kind: "primitive", list: false, optional: false, nullable: false},
+	}},
+	{name: "EdgeWalletLoginError", fresh: func() (any, any) { return new(EdgeWalletLoginError), new(legacyEdgeWalletLoginError) }, fast: func(b []byte, v any) error { return unmarshalEdgeWalletLoginError(b, v.(*EdgeWalletLoginError)) }, fields: []legacyField{
+		{name: "status", lite: "", typ: "int32", kind: "primitive", list: false, optional: false, nullable: false},
+		{name: "message", lite: "", typ: "string", kind: "primitive", list: false, optional: false, nullable: false},
 	}},
 	{name: "EdgeWalletLoginRequest", fresh: func() (any, any) { return new(EdgeWalletLoginRequest), new(legacyEdgeWalletLoginRequest) }, fast: func(b []byte, v any) error { return unmarshalEdgeWalletLoginRequest(b, v.(*EdgeWalletLoginRequest)) }, fields: []legacyField{
 		{name: "address", lite: "", typ: "address", kind: "primitive", list: false, optional: false, nullable: false},
