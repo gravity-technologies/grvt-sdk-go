@@ -507,6 +507,16 @@ const (
 	CodeValueOverflow = 7812
 	// CodeTradingCouponNotTransferable is 7901 (HTTP 400): Trading coupons move only by an adjustment or a liquidation.
 	CodeTradingCouponNotTransferable = 7901
+	// CodeAlgoOrderDisabled is 7920 (HTTP 503): Algo orders are currently disabled
+	CodeAlgoOrderDisabled = 7920
+	// CodeChaseOrderDisabled is 7921 (HTTP 503): Chase orders are currently disabled
+	CodeChaseOrderDisabled = 7921
+	// CodeChaseOrderStablePerpDisabled is 7922 (HTTP 503): Chase orders are currently disabled for stable perpetuals
+	CodeChaseOrderStablePerpDisabled = 7922
+	// CodeAlgoTradingNotEnabled is 7923 (HTTP 403): Algo trading is not enabled for this sub account. Enable algo trading before creating an algo order
+	CodeAlgoTradingNotEnabled = 7923
+	// CodeAlgoOrderIDShouldBeEmpty is 7924 (HTTP 400): Algo order ID should be empty when creating an algo order
+	CodeAlgoOrderIDShouldBeEmpty = 7924
 )
 
 // errorTable is every error code, sorted by code. New passes it to the runtime.
@@ -760,4 +770,9 @@ var errorTable = ErrorTable{
 	{Code: CodeNegativeBalance, Name: "NegativeBalance", Status: 400, Message: "This conversion would leave a negative balance.", Retryable: false},
 	{Code: CodeValueOverflow, Name: "ValueOverflow", Status: 400, Message: "The convert amount is too large to be represented. Please use a smaller amount.", Retryable: false},
 	{Code: CodeTradingCouponNotTransferable, Name: "TradingCouponNotTransferable", Status: 400, Message: "Trading coupons move only by an adjustment or a liquidation.", Retryable: false},
+	{Code: CodeAlgoOrderDisabled, Name: "AlgoOrderDisabled", Status: 503, Message: "Algo orders are currently disabled", Retryable: true},
+	{Code: CodeChaseOrderDisabled, Name: "ChaseOrderDisabled", Status: 503, Message: "Chase orders are currently disabled", Retryable: true},
+	{Code: CodeChaseOrderStablePerpDisabled, Name: "ChaseOrderStablePerpDisabled", Status: 503, Message: "Chase orders are currently disabled for stable perpetuals", Retryable: true},
+	{Code: CodeAlgoTradingNotEnabled, Name: "AlgoTradingNotEnabled", Status: 403, Message: "Algo trading is not enabled for this sub account. Enable algo trading before creating an algo order", Retryable: false},
+	{Code: CodeAlgoOrderIDShouldBeEmpty, Name: "AlgoOrderIDShouldBeEmpty", Status: 400, Message: "Algo order ID should be empty when creating an algo order", Retryable: false},
 }
