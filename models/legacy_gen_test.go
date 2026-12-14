@@ -4142,6 +4142,7 @@ type legacyClientTier struct {
 	SpotTakerFee      int32                       `json:"spot_taker_fee"`
 	SpotMakerFee      int32                       `json:"spot_maker_fee"`
 	SpotBorrowConfigs []legacyApiSpotBorrowConfig `json:"spot_borrow_configs"`
+	AlgoChaseBboFee   *int32                      `json:"algo_chase_bbo_fee,omitempty"`
 }
 
 func (v *legacyClientTier) UnmarshalJSON(data []byte) error {
@@ -10807,6 +10808,7 @@ var legacyTable = []legacyModel{
 		{name: "spot_taker_fee", lite: "st", typ: "int32", kind: "primitive", list: false, optional: false, nullable: false},
 		{name: "spot_maker_fee", lite: "sm", typ: "int32", kind: "primitive", list: false, optional: false, nullable: false},
 		{name: "spot_borrow_configs", lite: "sb", typ: "ApiSpotBorrowConfig", kind: "struct", list: true, optional: false, nullable: true},
+		{name: "algo_chase_bbo_fee", lite: "ac", typ: "int32", kind: "primitive", list: false, optional: true, nullable: false},
 	}},
 	{name: "CurrencyDetail", fresh: func() (any, any) { return new(CurrencyDetail), new(legacyCurrencyDetail) }, fast: func(b []byte, v any) error { return unmarshalCurrencyDetail(b, v.(*CurrencyDetail)) }, lite: func(b []byte, v any) error { return unmarshalLiteCurrencyDetail(b, v.(*CurrencyDetail)) }, toLite: wirejson.ToLite[CurrencyDetail], fields: []legacyField{
 		{name: "id", lite: "i", typ: "uint16", kind: "primitive", list: false, optional: false, nullable: false},

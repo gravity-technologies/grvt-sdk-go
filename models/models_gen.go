@@ -24826,6 +24826,8 @@ type ClientTier struct {
 	SpotMakerFee    int32 `json:"spot_maker_fee"`
 	// Per-currency borrow & collateral limits for this tier. Populated only in the funding_account_summary response; empty in raw config contexts.
 	SpotBorrowConfigs []ApiSpotBorrowConfig `json:"spot_borrow_configs"`
+	// Flat maker fee rate of a chase algo order in Best Bid/Ask mode, in centi-beeps.
+	AlgoChaseBboFee *int32 `json:"algo_chase_bbo_fee,omitempty"`
 }
 
 func fieldClientTier(key []byte) int {
@@ -24846,11 +24848,13 @@ func fieldClientTier(key []byte) int {
 		return 6
 	case "spot_borrow_configs":
 		return 7
+	case "algo_chase_bbo_fee":
+		return 8
 	}
 	return wirejson.FoldedIndex(key, foldedClientTier[:])
 }
 
-var foldedClientTier = [...]string{"TIER", "FUTURES_TAKER_FEE", "FUTURES_MAKER_FEE", "OPTIONS_TAKER_FEE", "OPTIONS_MAKER_FEE", "SPOT_TAKER_FEE", "SPOT_MAKER_FEE", "SPOT_BORROW_CONFIGS"}
+var foldedClientTier = [...]string{"TIER", "FUTURES_TAKER_FEE", "FUTURES_MAKER_FEE", "OPTIONS_TAKER_FEE", "OPTIONS_MAKER_FEE", "SPOT_TAKER_FEE", "SPOT_MAKER_FEE", "SPOT_BORROW_CONFIGS", "ALGO_CHASE_BBO_FEE"}
 
 func fieldLiteClientTier(key []byte) int {
 	switch string(key) {
@@ -24870,6 +24874,8 @@ func fieldLiteClientTier(key []byte) int {
 		return 6
 	case "sb":
 		return 7
+	case "ac":
+		return 8
 	}
 	return -1
 }
@@ -24967,6 +24973,10 @@ func decodeClientTier(r *wirejson.Reader, v *ClientTier) error {
 			seen |= 1 << 7
 			if err := decodeApiSpotBorrowConfigList(r, &v.SpotBorrowConfigs); err != nil {
 				return wirejson.At(err, "ClientTier", "spot_borrow_configs")
+			}
+		case 8:
+			if err := wirejson.DecodeIntPtr(r, &v.AlgoChaseBboFee); err != nil {
+				return wirejson.At(err, "ClientTier", "algo_chase_bbo_fee")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -25079,6 +25089,9 @@ func liteFromClientTier(r *wirejson.Reader, out []byte) ([]byte, error) {
 		case "spot_borrow_configs":
 			out = append(out, "\"sb\":"...)
 			out, err = wirejson.LiteList(r, out, liteFromApiSpotBorrowConfig)
+		case "algo_chase_bbo_fee":
+			out = append(out, "\"ac\":"...)
+			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ClientTier", key)
 		}
