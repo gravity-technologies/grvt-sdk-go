@@ -439,6 +439,8 @@ const (
 	CodeDelistPositionOpenBlocked = 7304
 	// CodeMaintenanceCreateOrderBlocked is 7306 (HTTP 400): Order creation is temporarily blocked during the corporate action / maintenance window
 	CodeMaintenanceCreateOrderBlocked = 7306
+	// CodeOpenInterestCapExceeded is 7307 (HTTP 400): Order creation is blocked: this instrument has reached its open-interest cap. Only position-reducing orders (`reduce_only` as true) are...
+	CodeOpenInterestCapExceeded = 7307
 	// CodeAddMarginFailed is 7450 (HTTP 400): Add margin failed
 	CodeAddMarginFailed = 7450
 	// CodeAddMarginToEmptyPosition is 7451 (HTTP 400): Add margin to empty position
@@ -517,6 +519,14 @@ const (
 	CodeAlgoTradingNotEnabled = 7923
 	// CodeAlgoOrderIDShouldBeEmpty is 7924 (HTTP 400): Algo order ID should be empty when creating an algo order
 	CodeAlgoOrderIDShouldBeEmpty = 7924
+	// CodeChaseMaxDistanceInvalid is 7925 (HTTP 400): Invalid max chase distance. It must be at least one tick, a multiple of the tick size, and within the allowed share of the mark price
+	CodeChaseMaxDistanceInvalid = 7925
+	// CodeMaxAlgoOrdersPerInstrumentExceed is 7926 (HTTP 400): Max algo orders per instrument and direction exceeded for this account
+	CodeMaxAlgoOrdersPerInstrumentExceed = 7926
+	// CodeMaxAlgoOrdersExceeded is 7927 (HTTP 429): Max algo orders exceeded for this account
+	CodeMaxAlgoOrdersExceeded = 7927
+	// CodeAlgoOrderCapacityReached is 7928 (HTTP 503): Algo orders are temporarily at capacity. Please try again later
+	CodeAlgoOrderCapacityReached = 7928
 )
 
 // errorTable is every error code, sorted by code. New passes it to the runtime.
@@ -736,6 +746,7 @@ var errorTable = ErrorTable{
 	{Code: CodeDelistCreateOrderBlocked, Name: "DelistCreateOrderBlocked", Status: 400, Message: "Order creations have been blocked for this delisted asset.", Retryable: false},
 	{Code: CodeDelistPositionOpenBlocked, Name: "DelistPositionOpenBlocked", Status: 400, Message: "Only position-reducing orders (`reduce_only` as true) allowed for this asset right now.", Retryable: false},
 	{Code: CodeMaintenanceCreateOrderBlocked, Name: "MaintenanceCreateOrderBlocked", Status: 400, Message: "Order creation is temporarily blocked during the corporate action / maintenance window", Retryable: false},
+	{Code: CodeOpenInterestCapExceeded, Name: "OpenInterestCapExceeded", Status: 400, Message: "Order creation is blocked: this instrument has reached its open-interest cap. Only position-reducing orders (`reduce_only` as true) are allowed until open interest falls back below the cap.", Retryable: false},
 	{Code: CodeAddMarginFailed, Name: "AddMarginFailed", Status: 400, Message: "Add margin failed", Retryable: false},
 	{Code: CodeAddMarginToEmptyPosition, Name: "AddMarginToEmptyPosition", Status: 400, Message: "Add margin to empty position", Retryable: false},
 	{Code: CodeAddMarginToNonIsolatedPosition, Name: "AddMarginToNonIsolatedPosition", Status: 400, Message: "Add margin to non isolated position", Retryable: false},
@@ -775,4 +786,8 @@ var errorTable = ErrorTable{
 	{Code: CodeChaseOrderStablePerpDisabled, Name: "ChaseOrderStablePerpDisabled", Status: 503, Message: "Chase orders are currently disabled for stable perpetuals", Retryable: true},
 	{Code: CodeAlgoTradingNotEnabled, Name: "AlgoTradingNotEnabled", Status: 403, Message: "Algo trading is not enabled for this sub account. Enable algo trading before creating an algo order", Retryable: false},
 	{Code: CodeAlgoOrderIDShouldBeEmpty, Name: "AlgoOrderIDShouldBeEmpty", Status: 400, Message: "Algo order ID should be empty when creating an algo order", Retryable: false},
+	{Code: CodeChaseMaxDistanceInvalid, Name: "ChaseMaxDistanceInvalid", Status: 400, Message: "Invalid max chase distance. It must be at least one tick, a multiple of the tick size, and within the allowed share of the mark price", Retryable: false},
+	{Code: CodeMaxAlgoOrdersPerInstrumentExceed, Name: "MaxAlgoOrdersPerInstrumentExceed", Status: 400, Message: "Max algo orders per instrument and direction exceeded for this account", Retryable: false},
+	{Code: CodeMaxAlgoOrdersExceeded, Name: "MaxAlgoOrdersExceeded", Status: 429, Message: "Max algo orders exceeded for this account", Retryable: false},
+	{Code: CodeAlgoOrderCapacityReached, Name: "AlgoOrderCapacityReached", Status: 503, Message: "Algo orders are temporarily at capacity. Please try again later", Retryable: true},
 }
