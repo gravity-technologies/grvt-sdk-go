@@ -4613,12 +4613,13 @@ func (v *legacyFundingAccountSummary) UnmarshalJSON(data []byte) error {
 }
 
 type legacyFundingPayment struct {
-	EventTime    time.Time `json:"event_time"`
-	SubAccountID uint64    `json:"sub_account_id,string"`
-	Instrument   string    `json:"instrument"`
-	Currency     string    `json:"currency"`
-	Amount       Decimal   `json:"amount"`
-	TxID         uint64    `json:"tx_id,string"`
+	EventTime    time.Time   `json:"event_time"`
+	SubAccountID uint64      `json:"sub_account_id,string"`
+	Instrument   string      `json:"instrument"`
+	Currency     string      `json:"currency"`
+	Amount       Decimal     `json:"amount"`
+	TxID         uint64      `json:"tx_id,string"`
+	FundingType  FundingType `json:"funding_type"`
 }
 
 func (v *legacyFundingPayment) UnmarshalJSON(data []byte) error {
@@ -4632,6 +4633,7 @@ func (v *legacyFundingPayment) UnmarshalJSON(data []byte) error {
 		Currency     requiredField[string]                `json:"currency"`
 		Amount       requiredField[Decimal]               `json:"amount"`
 		TxID         requiredField[quotedInteger[uint64]] `json:"tx_id,string"`
+		FundingType  requiredField[FundingType]           `json:"funding_type"`
 	}{alias: &decoded}
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
@@ -4660,6 +4662,10 @@ func (v *legacyFundingPayment) UnmarshalJSON(data []byte) error {
 		return missingJSONField("FundingPayment.tx_id")
 	}
 	decoded.TxID = wire.TxID.value.value
+	if !wire.FundingType.present {
+		return missingJSONField("FundingPayment.funding_type")
+	}
+	decoded.FundingType = wire.FundingType.value
 	*v = legacyFundingPayment(decoded)
 	return nil
 }
@@ -10916,6 +10922,7 @@ var legacyTable = []legacyModel{
 		{name: "currency", lite: "c", typ: "string", kind: "primitive", list: false, optional: false, nullable: false},
 		{name: "amount", lite: "a", typ: "string", kind: "decimal", list: false, optional: false, nullable: false},
 		{name: "tx_id", lite: "ti", typ: "uint64", kind: "primitive", list: false, optional: false, nullable: false},
+		{name: "funding_type", lite: "ft", typ: "FundingType", kind: "enum", list: false, optional: false, nullable: false},
 	}},
 	{name: "FuturesWalletAssets", fresh: func() (any, any) { return new(FuturesWalletAssets), new(legacyFuturesWalletAssets) }, fast: func(b []byte, v any) error { return unmarshalFuturesWalletAssets(b, v.(*FuturesWalletAssets)) }, lite: func(b []byte, v any) error { return unmarshalLiteFuturesWalletAssets(b, v.(*FuturesWalletAssets)) }, toLite: wirejson.ToLite[FuturesWalletAssets], fields: []legacyField{
 		{name: "mode", lite: "m", typ: "SubAccountMode", kind: "enum", list: false, optional: false, nullable: false},
@@ -12043,6 +12050,7 @@ var legacyEnums = map[string][]string{
 	"DayOfWeek":                     {"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"},
 	"FillType":                      {"UNSPECIFIED", "TRADE", "LIQUIDATION", "POSITION_DUST_SETTLEMENT", "DELISTING_SETTLEMENT", "SPOT_DUST_SETTLEMENT", "REPAYMENT_SETTLEMENT"},
 	"FundingRateAggregationType":    {"FUNDING_INTERVAL", "ONE_HOURLY", "FOUR_HOURLY", "EIGHT_HOURLY"},
+	"FundingType":                   {"REGULAR", "SPECIAL"},
 	"InstrumentSettlementPeriod":    {"PERPETUAL", "DAILY", "WEEKLY", "MONTHLY", "QUARTERLY"},
 	"InstrumentStatus":              {"ACTIVE", "REDUCE_ONLY", "MAINTENANCE", "HALTED", "CLOSED", "PENDING", "DELISTED"},
 	"Kind":                          {"PERPETUAL", "FUTURE", "CALL", "PUT", "SPOT_SWAP", "STABLE_PERP"},

@@ -27122,6 +27122,8 @@ type FundingPayment struct {
 	Amount Decimal `json:"amount"`
 	// The transaction ID of the funding payment.
 	TxID uint64 `json:"tx_id,string"`
+	// REGULAR for interval funding; SPECIAL for a cash dividend settled through funding, as Binance's special funding fee.
+	FundingType FundingType `json:"funding_type"`
 }
 
 func (v FundingPayment) MarshalJSON() ([]byte, error) {
@@ -27148,11 +27150,13 @@ func fieldFundingPayment(key []byte) int {
 		return 4
 	case "tx_id":
 		return 5
+	case "funding_type":
+		return 6
 	}
 	return wirejson.FoldedIndex(key, foldedFundingPayment[:])
 }
 
-var foldedFundingPayment = [...]string{"EVENT_TIME", "SUB_ACCOUNT_ID", "INSTRUMENT", "CURRENCY", "AMOUNT", "TX_ID"}
+var foldedFundingPayment = [...]string{"EVENT_TIME", "SUB_ACCOUNT_ID", "INSTRUMENT", "CURRENCY", "AMOUNT", "TX_ID", "FUNDING_TYPE"}
 
 func fieldLiteFundingPayment(key []byte) int {
 	switch string(key) {
@@ -27168,6 +27172,8 @@ func fieldLiteFundingPayment(key []byte) int {
 		return 4
 	case "ti":
 		return 5
+	case "ft":
+		return 6
 	}
 	return -1
 }
@@ -27253,6 +27259,14 @@ func decodeFundingPayment(r *wirejson.Reader, v *FundingPayment) error {
 			if err := wirejson.DecodeQuotedUint(r, &v.TxID); err != nil {
 				return wirejson.At(err, "FundingPayment", "tx_id")
 			}
+		case 6:
+			seen |= 1 << 6
+			if r.Next() == 'n' {
+				return wirejson.At(wirejson.ErrNull, "FundingPayment", "funding_type")
+			}
+			if err := wirejson.DecodeString(r, &v.FundingType); err != nil {
+				return wirejson.At(err, "FundingPayment", "funding_type")
+			}
 		default:
 			if err := r.Skip(); err != nil {
 				return err
@@ -27276,6 +27290,9 @@ func decodeFundingPayment(r *wirejson.Reader, v *FundingPayment) error {
 	}
 	if seen&(1<<5) == 0 {
 		return missingJSONField("FundingPayment.tx_id")
+	}
+	if seen&(1<<6) == 0 {
+		return missingJSONField("FundingPayment.funding_type")
 	}
 	*out = *v
 	return nil
@@ -27351,6 +27368,9 @@ func liteFromFundingPayment(r *wirejson.Reader, out []byte) ([]byte, error) {
 			out, err = r.AppendRaw(out)
 		case "tx_id":
 			out = append(out, "\"ti\":"...)
+			out, err = r.AppendRaw(out)
+		case "funding_type":
+			out = append(out, "\"ft\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("FundingPayment", key)

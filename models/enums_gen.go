@@ -485,6 +485,33 @@ func (e FundingRateAggregationType) Code() (int64, bool) {
 // String returns the wire value.
 func (e FundingRateAggregationType) String() string { return string(e) }
 
+// FundingType Kind of a funding payment record
+type FundingType string
+
+const (
+	// FundingTypeRegular Regular funding for the funding interval
+	FundingTypeRegular FundingType = "REGULAR"
+	// FundingTypeSpecial Special funding, as Binance names it: a cash dividend, longs receive it, shorts pay it
+	FundingTypeSpecial FundingType = "SPECIAL"
+)
+
+// FundingTypeValues lists every value this SDK knows.
+var FundingTypeValues = []FundingType{FundingTypeRegular, FundingTypeSpecial}
+
+// Code is the integer used when signing; false for a value this SDK does not know.
+func (e FundingType) Code() (int64, bool) {
+	switch e {
+	case FundingTypeRegular:
+		return 1, true
+	case FundingTypeSpecial:
+		return 2, true
+	}
+	return 0, false
+}
+
+// String returns the wire value.
+func (e FundingType) String() string { return string(e) }
+
 // InstrumentSettlementPeriod is a wire enum.
 type InstrumentSettlementPeriod string
 
