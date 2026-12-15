@@ -159,6 +159,8 @@ const (
 	CodeNewLeverageBelowMinimum = 2107
 	// CodeNewLeverageAboveMaximum is 2108 (HTTP 400): Attempted to set leverage above maximum
 	CodeNewLeverageAboveMaximum = 2108
+	// CodeMarginTypeChangeFailedHasOpenAlgoOrders is 2109 (HTTP 400): Margin type change failed, has open algo orders for this instrument
+	CodeMarginTypeChangeFailedHasOpenAlgoOrders = 2109
 	// CodeInvalidTriggerBy is 2110 (HTTP 400): Invalid trigger by
 	CodeInvalidTriggerBy = 2110
 	// CodeUnsupportedTriggerBy is 2111 (HTTP 400): Unsupported trigger by
@@ -529,6 +531,8 @@ const (
 	CodeAlgoOrderCapacityReached = 7928
 	// CodeInvalidAlgoOrderID is 7929 (HTTP 400): Either algo order ID or client order ID must be supplied
 	CodeInvalidAlgoOrderID = 7929
+	// CodeCannotCancelAlgoSubOrder is 7931 (HTTP 400): This order belongs to an algo order and cannot be cancelled on its own. Cancel the algo order instead
+	CodeCannotCancelAlgoSubOrder = 7931
 	// CodeAlgoOrderIDShouldBeSupplied is 7932 (HTTP 400): Algo order ID should be supplied for algo sub order history
 	CodeAlgoOrderIDShouldBeSupplied = 7932
 )
@@ -610,6 +614,7 @@ var errorTable = ErrorTable{
 	{Code: CodeMarginTypeChangeFailed, Name: "MarginTypeChangeFailed", Status: 400, Message: "Margin type change failed", Retryable: false},
 	{Code: CodeNewLeverageBelowMinimum, Name: "NewLeverageBelowMinimum", Status: 400, Message: "Attempted to set leverage below minimum", Retryable: false},
 	{Code: CodeNewLeverageAboveMaximum, Name: "NewLeverageAboveMaximum", Status: 400, Message: "Attempted to set leverage above maximum", Retryable: false},
+	{Code: CodeMarginTypeChangeFailedHasOpenAlgoOrders, Name: "MarginTypeChangeFailedHasOpenAlgoOrders", Status: 400, Message: "Margin type change failed, has open algo orders for this instrument", Retryable: false},
 	{Code: CodeInvalidTriggerBy, Name: "InvalidTriggerBy", Status: 400, Message: "Invalid trigger by", Retryable: false},
 	{Code: CodeUnsupportedTriggerBy, Name: "UnsupportedTriggerBy", Status: 400, Message: "Unsupported trigger by", Retryable: false},
 	{Code: CodeInvalidTriggerOrder, Name: "InvalidTriggerOrder", Status: 400, Message: "Invalid trigger order", Retryable: false},
@@ -795,5 +800,6 @@ var errorTable = ErrorTable{
 	{Code: CodeMaxAlgoOrdersExceeded, Name: "MaxAlgoOrdersExceeded", Status: 429, Message: "Max algo orders exceeded for this account", Retryable: false},
 	{Code: CodeAlgoOrderCapacityReached, Name: "AlgoOrderCapacityReached", Status: 503, Message: "Algo orders are temporarily at capacity. Please try again later", Retryable: true},
 	{Code: CodeInvalidAlgoOrderID, Name: "InvalidAlgoOrderID", Status: 400, Message: "Either algo order ID or client order ID must be supplied", Retryable: false},
+	{Code: CodeCannotCancelAlgoSubOrder, Name: "CannotCancelAlgoSubOrder", Status: 400, Message: "This order belongs to an algo order and cannot be cancelled on its own. Cancel the algo order instead", Retryable: false},
 	{Code: CodeAlgoOrderIDShouldBeSupplied, Name: "AlgoOrderIDShouldBeSupplied", Status: 400, Message: "Algo order ID should be supplied for algo sub order history", Retryable: false},
 }
