@@ -33,7 +33,7 @@ func (e AlgoOrderType) String() string { return string(e) }
 type AlgoTriggerFilter string
 
 const (
-	// AlgoTriggerFilterWithTrigger WITH_TRIGGER - Only algo orders that carry a trigger and wait for it to cross before becoming active
+	// AlgoTriggerFilterWithTrigger WITH_TRIGGER - Only algo orders with a trigger set, whether it is still pending or has already triggered
 	AlgoTriggerFilterWithTrigger AlgoTriggerFilter = "WITH_TRIGGER"
 	// AlgoTriggerFilterWithoutTrigger WITHOUT_TRIGGER - Only algo orders that have no trigger and become active on creation
 	AlgoTriggerFilterWithoutTrigger AlgoTriggerFilter = "WITHOUT_TRIGGER"

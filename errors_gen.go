@@ -527,6 +527,10 @@ const (
 	CodeMaxAlgoOrdersExceeded = 7927
 	// CodeAlgoOrderCapacityReached is 7928 (HTTP 503): Algo orders are temporarily at capacity. Please try again later
 	CodeAlgoOrderCapacityReached = 7928
+	// CodeInvalidAlgoOrderID is 7929 (HTTP 400): Either algo order ID or client order ID must be supplied
+	CodeInvalidAlgoOrderID = 7929
+	// CodeAlgoOrderIDShouldBeSupplied is 7932 (HTTP 400): Algo order ID should be supplied for algo sub order history
+	CodeAlgoOrderIDShouldBeSupplied = 7932
 )
 
 // errorTable is every error code, sorted by code. New passes it to the runtime.
@@ -790,4 +794,6 @@ var errorTable = ErrorTable{
 	{Code: CodeMaxAlgoOrdersPerInstrumentExceed, Name: "MaxAlgoOrdersPerInstrumentExceed", Status: 400, Message: "Max algo orders per instrument and direction exceeded for this account", Retryable: false},
 	{Code: CodeMaxAlgoOrdersExceeded, Name: "MaxAlgoOrdersExceeded", Status: 429, Message: "Max algo orders exceeded for this account", Retryable: false},
 	{Code: CodeAlgoOrderCapacityReached, Name: "AlgoOrderCapacityReached", Status: 503, Message: "Algo orders are temporarily at capacity. Please try again later", Retryable: true},
+	{Code: CodeInvalidAlgoOrderID, Name: "InvalidAlgoOrderID", Status: 400, Message: "Either algo order ID or client order ID must be supplied", Retryable: false},
+	{Code: CodeAlgoOrderIDShouldBeSupplied, Name: "AlgoOrderIDShouldBeSupplied", Status: 400, Message: "Algo order ID should be supplied for algo sub order history", Retryable: false},
 }

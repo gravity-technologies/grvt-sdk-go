@@ -2088,6 +2088,14 @@ type ApiAlgoOrderHistoryRequest struct {
 	Limit *uint32 `json:"limit,omitempty"`
 	// The cursor to indicate when to start the query from
 	Cursor string `json:"cursor,omitempty"`
+	// The kind filter to apply. If nil, this defaults to all kinds. Otherwise, only entries matching the filter will be returned
+	Kind []Kind `json:"kind,omitempty"`
+	// The base filter to apply. If nil, this defaults to all bases. Otherwise, only entries matching the filter will be returned
+	Base []string `json:"base,omitempty"`
+	// The quote filter to apply. If nil, this defaults to all quotes. Otherwise, only entries matching the filter will be returned
+	Quote []string `json:"quote,omitempty"`
+	// The status filter to apply. If nil, this defaults to all statuses. Otherwise, only entries matching the filter will be returned. A page can hold fewer than...
+	Status []OrderStatus `json:"status,omitempty"`
 }
 
 func (v ApiAlgoOrderHistoryRequest) MarshalJSON() ([]byte, error) {
@@ -2116,11 +2124,19 @@ func fieldApiAlgoOrderHistoryRequest(key []byte) int {
 		return 4
 	case "cursor":
 		return 5
+	case "kind":
+		return 6
+	case "base":
+		return 7
+	case "quote":
+		return 8
+	case "status":
+		return 9
 	}
 	return wirejson.FoldedIndex(key, foldedApiAlgoOrderHistoryRequest[:])
 }
 
-var foldedApiAlgoOrderHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "TYPE", "START_TIME", "END_TIME", "LIMIT", "CURSOR"}
+var foldedApiAlgoOrderHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "TYPE", "START_TIME", "END_TIME", "LIMIT", "CURSOR", "KIND", "BASE", "QUOTE", "STATUS"}
 
 func fieldLiteApiAlgoOrderHistoryRequest(key []byte) int {
 	switch string(key) {
@@ -2136,6 +2152,14 @@ func fieldLiteApiAlgoOrderHistoryRequest(key []byte) int {
 		return 4
 	case "c":
 		return 5
+	case "k":
+		return 6
+	case "b":
+		return 7
+	case "q":
+		return 8
+	case "s":
+		return 9
 	}
 	return -1
 }
@@ -2200,6 +2224,22 @@ func decodeApiAlgoOrderHistoryRequest(r *wirejson.Reader, v *ApiAlgoOrderHistory
 		case 5:
 			if err := wirejson.DecodeString(r, &v.Cursor); err != nil {
 				return wirejson.At(err, "ApiAlgoOrderHistoryRequest", "cursor")
+			}
+		case 6:
+			if err := wirejson.DecodeStringList(r, &v.Kind); err != nil {
+				return wirejson.At(err, "ApiAlgoOrderHistoryRequest", "kind")
+			}
+		case 7:
+			if err := wirejson.DecodeStringList(r, &v.Base); err != nil {
+				return wirejson.At(err, "ApiAlgoOrderHistoryRequest", "base")
+			}
+		case 8:
+			if err := wirejson.DecodeStringList(r, &v.Quote); err != nil {
+				return wirejson.At(err, "ApiAlgoOrderHistoryRequest", "quote")
+			}
+		case 9:
+			if err := wirejson.DecodeStringList(r, &v.Status); err != nil {
+				return wirejson.At(err, "ApiAlgoOrderHistoryRequest", "status")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -2286,6 +2326,18 @@ func liteFromApiAlgoOrderHistoryRequest(r *wirejson.Reader, out []byte) ([]byte,
 			out, err = r.AppendRaw(out)
 		case "cursor":
 			out = append(out, "\"c\":"...)
+			out, err = r.AppendRaw(out)
+		case "kind":
+			out = append(out, "\"k\":"...)
+			out, err = r.AppendRaw(out)
+		case "base":
+			out = append(out, "\"b\":"...)
+			out, err = r.AppendRaw(out)
+		case "quote":
+			out = append(out, "\"q\":"...)
+			out, err = r.AppendRaw(out)
+		case "status":
+			out = append(out, "\"s\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiAlgoOrderHistoryRequest", key)
@@ -2469,6 +2521,10 @@ type ApiAlgoSubOrderHistoryRequest struct {
 	SubAccountID uint64 `json:"sub_account_id,string"`
 	// The `algo_order_id` whose sub-orders are retrieved
 	AlgoOrderID string `json:"algo_order_id"`
+	// The limit to query for. Defaults to 500; Max 1000
+	Limit *uint32 `json:"limit,omitempty"`
+	// The cursor to indicate when to start the query from
+	Cursor string `json:"cursor,omitempty"`
 }
 
 func fieldApiAlgoSubOrderHistoryRequest(key []byte) int {
@@ -2477,11 +2533,15 @@ func fieldApiAlgoSubOrderHistoryRequest(key []byte) int {
 		return 0
 	case "algo_order_id":
 		return 1
+	case "limit":
+		return 2
+	case "cursor":
+		return 3
 	}
 	return wirejson.FoldedIndex(key, foldedApiAlgoSubOrderHistoryRequest[:])
 }
 
-var foldedApiAlgoSubOrderHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "ALGO_ORDER_ID"}
+var foldedApiAlgoSubOrderHistoryRequest = [...]string{"SUB_ACCOUNT_ID", "ALGO_ORDER_ID", "LIMIT", "CURSOR"}
 
 func fieldLiteApiAlgoSubOrderHistoryRequest(key []byte) int {
 	switch string(key) {
@@ -2489,6 +2549,10 @@ func fieldLiteApiAlgoSubOrderHistoryRequest(key []byte) int {
 		return 0
 	case "ao":
 		return 1
+	case "l":
+		return 2
+	case "c":
+		return 3
 	}
 	return -1
 }
@@ -2541,6 +2605,14 @@ func decodeApiAlgoSubOrderHistoryRequest(r *wirejson.Reader, v *ApiAlgoSubOrderH
 			}
 			if err := wirejson.DecodeString(r, &v.AlgoOrderID); err != nil {
 				return wirejson.At(err, "ApiAlgoSubOrderHistoryRequest", "algo_order_id")
+			}
+		case 2:
+			if err := wirejson.DecodeUintPtr(r, &v.Limit); err != nil {
+				return wirejson.At(err, "ApiAlgoSubOrderHistoryRequest", "limit")
+			}
+		case 3:
+			if err := wirejson.DecodeString(r, &v.Cursor); err != nil {
+				return wirejson.At(err, "ApiAlgoSubOrderHistoryRequest", "cursor")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -2619,6 +2691,12 @@ func liteFromApiAlgoSubOrderHistoryRequest(r *wirejson.Reader, out []byte) ([]by
 		case "algo_order_id":
 			out = append(out, "\"ao\":"...)
 			out, err = r.AppendRaw(out)
+		case "limit":
+			out = append(out, "\"l\":"...)
+			out, err = r.AppendRaw(out)
+		case "cursor":
+			out = append(out, "\"c\":"...)
+			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiAlgoSubOrderHistoryRequest", key)
 		}
@@ -2633,22 +2711,28 @@ func liteFromApiAlgoSubOrderHistoryRequest(r *wirejson.Reader, out []byte) ([]by
 type ApiAlgoSubOrderHistoryResponse struct {
 	// The sub-orders of the requested algo order
 	Result []Order `json:"result"`
+	// The cursor to indicate when to start the query from
+	Next string `json:"next"`
 }
 
 func fieldApiAlgoSubOrderHistoryResponse(key []byte) int {
 	switch string(key) {
 	case "result":
 		return 0
+	case "next":
+		return 1
 	}
 	return wirejson.FoldedIndex(key, foldedApiAlgoSubOrderHistoryResponse[:])
 }
 
-var foldedApiAlgoSubOrderHistoryResponse = [...]string{"RESULT"}
+var foldedApiAlgoSubOrderHistoryResponse = [...]string{"RESULT", "NEXT"}
 
 func fieldLiteApiAlgoSubOrderHistoryResponse(key []byte) int {
 	switch string(key) {
 	case "r":
 		return 0
+	case "n":
+		return 1
 	}
 	return -1
 }
@@ -2691,6 +2775,14 @@ func decodeApiAlgoSubOrderHistoryResponse(r *wirejson.Reader, v *ApiAlgoSubOrder
 			if err := decodeOrderList(r, &v.Result); err != nil {
 				return wirejson.At(err, "ApiAlgoSubOrderHistoryResponse", "result")
 			}
+		case 1:
+			seen |= 1 << 1
+			if r.Next() == 'n' {
+				return wirejson.At(wirejson.ErrNull, "ApiAlgoSubOrderHistoryResponse", "next")
+			}
+			if err := wirejson.DecodeString(r, &v.Next); err != nil {
+				return wirejson.At(err, "ApiAlgoSubOrderHistoryResponse", "next")
+			}
 		default:
 			if err := r.Skip(); err != nil {
 				return err
@@ -2699,6 +2791,9 @@ func decodeApiAlgoSubOrderHistoryResponse(r *wirejson.Reader, v *ApiAlgoSubOrder
 	}
 	if seen&(1<<0) == 0 {
 		return missingJSONField("ApiAlgoSubOrderHistoryResponse.result")
+	}
+	if seen&(1<<1) == 0 {
+		return missingJSONField("ApiAlgoSubOrderHistoryResponse.next")
 	}
 	*out = *v
 	return nil
@@ -2762,6 +2857,9 @@ func liteFromApiAlgoSubOrderHistoryResponse(r *wirejson.Reader, out []byte) ([]b
 		case "result":
 			out = append(out, "\"r\":"...)
 			out, err = wirejson.LiteList(r, out, liteFromOrder)
+		case "next":
+			out = append(out, "\"n\":"...)
+			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiAlgoSubOrderHistoryResponse", key)
 		}
@@ -2771,6 +2869,9 @@ func liteFromApiAlgoSubOrderHistoryResponse(r *wirejson.Reader, out []byte) ([]b
 	}
 	return append(out, '}'), nil
 }
+
+// NextCursor returns the server's continuation cursor, or empty at the end.
+func (v ApiAlgoSubOrderHistoryResponse) NextCursor() string { return v.Next }
 
 // ApiAuthorizedBuilder is a wire type.
 type ApiAuthorizedBuilder struct {
@@ -24675,22 +24776,28 @@ func liteFromChaseAlgoOrderMetadata(r *wirejson.Reader, out []byte) ([]byte, err
 type ChaseOrderState struct {
 	// The number of successful re-prices of this algo order's sub-orders
 	RepriceCount uint32 `json:"reprice_count"`
+	// The limit price of the latest sub-order placed for this algo order, 0 until the first sub-order is placed
+	LastPrice Decimal `json:"last_price"`
 }
 
 func fieldChaseOrderState(key []byte) int {
 	switch string(key) {
 	case "reprice_count":
 		return 0
+	case "last_price":
+		return 1
 	}
 	return wirejson.FoldedIndex(key, foldedChaseOrderState[:])
 }
 
-var foldedChaseOrderState = [...]string{"REPRICE_COUNT"}
+var foldedChaseOrderState = [...]string{"REPRICE_COUNT", "LAST_PRICE"}
 
 func fieldLiteChaseOrderState(key []byte) int {
 	switch string(key) {
 	case "rc":
 		return 0
+	case "lp":
+		return 1
 	}
 	return -1
 }
@@ -24736,6 +24843,14 @@ func decodeChaseOrderState(r *wirejson.Reader, v *ChaseOrderState) error {
 			if err := wirejson.DecodeUint(r, &v.RepriceCount); err != nil {
 				return wirejson.At(err, "ChaseOrderState", "reprice_count")
 			}
+		case 1:
+			seen |= 1 << 1
+			if r.Next() == 'n' {
+				return wirejson.At(wirejson.ErrNull, "ChaseOrderState", "last_price")
+			}
+			if err := decodeDecimal(r, &v.LastPrice); err != nil {
+				return wirejson.At(err, "ChaseOrderState", "last_price")
+			}
 		default:
 			if err := r.Skip(); err != nil {
 				return err
@@ -24744,6 +24859,9 @@ func decodeChaseOrderState(r *wirejson.Reader, v *ChaseOrderState) error {
 	}
 	if seen&(1<<0) == 0 {
 		return missingJSONField("ChaseOrderState.reprice_count")
+	}
+	if seen&(1<<1) == 0 {
+		return missingJSONField("ChaseOrderState.last_price")
 	}
 	*out = *v
 	return nil
@@ -24804,6 +24922,9 @@ func liteFromChaseOrderState(r *wirejson.Reader, out []byte) ([]byte, error) {
 		switch string(key) {
 		case "reprice_count":
 			out = append(out, "\"rc\":"...)
+			out, err = r.AppendRaw(out)
+		case "last_price":
+			out = append(out, "\"lp\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ChaseOrderState", key)
@@ -46386,22 +46507,28 @@ func liteFromApiAddIsolatedPositionMarginRequestInput(r *wirejson.Reader, out []
 type ApiAlgoSubOrderHistoryResponseInput struct {
 	// The sub-orders of the requested algo order
 	Result []OrderInput `json:"result"`
+	// The cursor to indicate when to start the query from
+	Next string `json:"next"`
 }
 
 func fieldApiAlgoSubOrderHistoryResponseInput(key []byte) int {
 	switch string(key) {
 	case "result":
 		return 0
+	case "next":
+		return 1
 	}
 	return wirejson.FoldedIndex(key, foldedApiAlgoSubOrderHistoryResponseInput[:])
 }
 
-var foldedApiAlgoSubOrderHistoryResponseInput = [...]string{"RESULT"}
+var foldedApiAlgoSubOrderHistoryResponseInput = [...]string{"RESULT", "NEXT"}
 
 func fieldLiteApiAlgoSubOrderHistoryResponseInput(key []byte) int {
 	switch string(key) {
 	case "r":
 		return 0
+	case "n":
+		return 1
 	}
 	return -1
 }
@@ -46444,6 +46571,14 @@ func decodeApiAlgoSubOrderHistoryResponseInput(r *wirejson.Reader, v *ApiAlgoSub
 			if err := decodeOrderInputList(r, &v.Result); err != nil {
 				return wirejson.At(err, "ApiAlgoSubOrderHistoryResponseInput", "result")
 			}
+		case 1:
+			seen |= 1 << 1
+			if r.Next() == 'n' {
+				return wirejson.At(wirejson.ErrNull, "ApiAlgoSubOrderHistoryResponseInput", "next")
+			}
+			if err := wirejson.DecodeString(r, &v.Next); err != nil {
+				return wirejson.At(err, "ApiAlgoSubOrderHistoryResponseInput", "next")
+			}
 		default:
 			if err := r.Skip(); err != nil {
 				return err
@@ -46452,6 +46587,9 @@ func decodeApiAlgoSubOrderHistoryResponseInput(r *wirejson.Reader, v *ApiAlgoSub
 	}
 	if seen&(1<<0) == 0 {
 		return missingJSONField("ApiAlgoSubOrderHistoryResponseInput.result")
+	}
+	if seen&(1<<1) == 0 {
+		return missingJSONField("ApiAlgoSubOrderHistoryResponseInput.next")
 	}
 	*out = *v
 	return nil
@@ -46515,6 +46653,9 @@ func liteFromApiAlgoSubOrderHistoryResponseInput(r *wirejson.Reader, out []byte)
 		case "result":
 			out = append(out, "\"r\":"...)
 			out, err = wirejson.LiteList(r, out, liteFromOrderInput)
+		case "next":
+			out = append(out, "\"n\":"...)
+			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiAlgoSubOrderHistoryResponseInput", key)
 		}
@@ -46524,6 +46665,9 @@ func liteFromApiAlgoSubOrderHistoryResponseInput(r *wirejson.Reader, out []byte)
 	}
 	return append(out, '}'), nil
 }
+
+// NextCursor returns the server's continuation cursor, or empty at the end.
+func (v ApiAlgoSubOrderHistoryResponseInput) NextCursor() string { return v.Next }
 
 // ApiBulkOrdersRequestInput Bulk create, cancel, or cancel-replace orders for a single subaccount.
 type ApiBulkOrdersRequestInput struct {

@@ -392,6 +392,10 @@ type legacyApiAlgoOrderHistoryRequest struct {
 	EndTime      *time.Time      `json:"end_time,omitempty"`
 	Limit        *uint32         `json:"limit,omitempty"`
 	Cursor       string          `json:"cursor,omitempty"`
+	Kind         []Kind          `json:"kind,omitempty"`
+	Base         []string        `json:"base,omitempty"`
+	Quote        []string        `json:"quote,omitempty"`
+	Status       []OrderStatus   `json:"status,omitempty"`
 }
 
 func (v *legacyApiAlgoOrderHistoryRequest) UnmarshalJSON(data []byte) error {
@@ -446,8 +450,10 @@ func (v *legacyApiAlgoOrderHistoryResponse) UnmarshalJSON(data []byte) error {
 }
 
 type legacyApiAlgoSubOrderHistoryRequest struct {
-	SubAccountID uint64 `json:"sub_account_id,string"`
-	AlgoOrderID  string `json:"algo_order_id"`
+	SubAccountID uint64  `json:"sub_account_id,string"`
+	AlgoOrderID  string  `json:"algo_order_id"`
+	Limit        *uint32 `json:"limit,omitempty"`
+	Cursor       string  `json:"cursor,omitempty"`
 }
 
 func (v *legacyApiAlgoSubOrderHistoryRequest) UnmarshalJSON(data []byte) error {
@@ -475,6 +481,7 @@ func (v *legacyApiAlgoSubOrderHistoryRequest) UnmarshalJSON(data []byte) error {
 
 type legacyApiAlgoSubOrderHistoryResponse struct {
 	Result []legacyOrder `json:"result"`
+	Next   string        `json:"next"`
 }
 
 func (v *legacyApiAlgoSubOrderHistoryResponse) UnmarshalJSON(data []byte) error {
@@ -483,6 +490,7 @@ func (v *legacyApiAlgoSubOrderHistoryResponse) UnmarshalJSON(data []byte) error 
 	wire := struct {
 		*alias
 		Result requiredField[[]legacyOrder] `json:"result"`
+		Next   requiredField[string]        `json:"next"`
 	}{alias: &decoded}
 	wire.Result.nullable = true
 	if err := json.Unmarshal(data, &wire); err != nil {
@@ -492,6 +500,10 @@ func (v *legacyApiAlgoSubOrderHistoryResponse) UnmarshalJSON(data []byte) error 
 		return missingJSONField("ApiAlgoSubOrderHistoryResponse.result")
 	}
 	decoded.Result = wire.Result.value
+	if !wire.Next.present {
+		return missingJSONField("ApiAlgoSubOrderHistoryResponse.next")
+	}
+	decoded.Next = wire.Next.value
 	*v = legacyApiAlgoSubOrderHistoryResponse(decoded)
 	return nil
 }
@@ -4112,7 +4124,8 @@ func (v *legacyChaseAlgoOrderMetadata) UnmarshalJSON(data []byte) error {
 }
 
 type legacyChaseOrderState struct {
-	RepriceCount uint32 `json:"reprice_count"`
+	RepriceCount uint32  `json:"reprice_count"`
+	LastPrice    Decimal `json:"last_price"`
 }
 
 func (v *legacyChaseOrderState) UnmarshalJSON(data []byte) error {
@@ -4120,7 +4133,8 @@ func (v *legacyChaseOrderState) UnmarshalJSON(data []byte) error {
 	var decoded alias
 	wire := struct {
 		*alias
-		RepriceCount requiredField[uint32] `json:"reprice_count"`
+		RepriceCount requiredField[uint32]  `json:"reprice_count"`
+		LastPrice    requiredField[Decimal] `json:"last_price"`
 	}{alias: &decoded}
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
@@ -4129,6 +4143,10 @@ func (v *legacyChaseOrderState) UnmarshalJSON(data []byte) error {
 		return missingJSONField("ChaseOrderState.reprice_count")
 	}
 	decoded.RepriceCount = wire.RepriceCount.value
+	if !wire.LastPrice.present {
+		return missingJSONField("ChaseOrderState.last_price")
+	}
+	decoded.LastPrice = wire.LastPrice.value
 	*v = legacyChaseOrderState(decoded)
 	return nil
 }
@@ -8245,6 +8263,7 @@ func (v *legacyApiAddIsolatedPositionMarginRequestInput) UnmarshalJSON(data []by
 
 type legacyApiAlgoSubOrderHistoryResponseInput struct {
 	Result []legacyOrderInput `json:"result"`
+	Next   string             `json:"next"`
 }
 
 func (v *legacyApiAlgoSubOrderHistoryResponseInput) UnmarshalJSON(data []byte) error {
@@ -8253,6 +8272,7 @@ func (v *legacyApiAlgoSubOrderHistoryResponseInput) UnmarshalJSON(data []byte) e
 	wire := struct {
 		*alias
 		Result requiredField[[]legacyOrderInput] `json:"result"`
+		Next   requiredField[string]             `json:"next"`
 	}{alias: &decoded}
 	wire.Result.nullable = true
 	if err := json.Unmarshal(data, &wire); err != nil {
@@ -8262,6 +8282,10 @@ func (v *legacyApiAlgoSubOrderHistoryResponseInput) UnmarshalJSON(data []byte) e
 		return missingJSONField("ApiAlgoSubOrderHistoryResponseInput.result")
 	}
 	decoded.Result = wire.Result.value
+	if !wire.Next.present {
+		return missingJSONField("ApiAlgoSubOrderHistoryResponseInput.next")
+	}
+	decoded.Next = wire.Next.value
 	*v = legacyApiAlgoSubOrderHistoryResponseInput(decoded)
 	return nil
 }
@@ -9778,6 +9802,10 @@ var legacyTable = []legacyModel{
 		{name: "end_time", lite: "et", typ: "timestamp", kind: "timestamp", list: false, optional: true, nullable: false},
 		{name: "limit", lite: "l", typ: "uint32", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "cursor", lite: "c", typ: "string", kind: "primitive", list: false, optional: true, nullable: false},
+		{name: "kind", lite: "k", typ: "Kind", kind: "enum", list: true, optional: true, nullable: true},
+		{name: "base", lite: "b", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
+		{name: "quote", lite: "q", typ: "string", kind: "primitive", list: true, optional: true, nullable: true},
+		{name: "status", lite: "s", typ: "OrderStatus", kind: "enum", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiAlgoOrderHistoryResponse", fresh: func() (any, any) { return new(ApiAlgoOrderHistoryResponse), new(legacyApiAlgoOrderHistoryResponse) }, fast: func(b []byte, v any) error {
 		return unmarshalApiAlgoOrderHistoryResponse(b, v.(*ApiAlgoOrderHistoryResponse))
@@ -9794,6 +9822,8 @@ var legacyTable = []legacyModel{
 	}, toLite: wirejson.ToLite[ApiAlgoSubOrderHistoryRequest], fields: []legacyField{
 		{name: "sub_account_id", lite: "sa", typ: "uint64", kind: "primitive", list: false, optional: false, nullable: false},
 		{name: "algo_order_id", lite: "ao", typ: "uint128", kind: "primitive", list: false, optional: false, nullable: false},
+		{name: "limit", lite: "l", typ: "uint32", kind: "primitive", list: false, optional: true, nullable: false},
+		{name: "cursor", lite: "c", typ: "string", kind: "primitive", list: false, optional: true, nullable: false},
 	}},
 	{name: "ApiAlgoSubOrderHistoryResponse", fresh: func() (any, any) {
 		return new(ApiAlgoSubOrderHistoryResponse), new(legacyApiAlgoSubOrderHistoryResponse)
@@ -9803,6 +9833,7 @@ var legacyTable = []legacyModel{
 		return unmarshalLiteApiAlgoSubOrderHistoryResponse(b, v.(*ApiAlgoSubOrderHistoryResponse))
 	}, toLite: wirejson.ToLite[ApiAlgoSubOrderHistoryResponse], fields: []legacyField{
 		{name: "result", lite: "r", typ: "Order", kind: "struct", list: true, optional: false, nullable: true},
+		{name: "next", lite: "n", typ: "string", kind: "primitive", list: false, optional: false, nullable: false},
 	}},
 	{name: "ApiAuthorizedBuilder", fresh: func() (any, any) { return new(ApiAuthorizedBuilder), new(legacyApiAuthorizedBuilder) }, fast: func(b []byte, v any) error { return unmarshalApiAuthorizedBuilder(b, v.(*ApiAuthorizedBuilder)) }, lite: func(b []byte, v any) error { return unmarshalLiteApiAuthorizedBuilder(b, v.(*ApiAuthorizedBuilder)) }, toLite: wirejson.ToLite[ApiAuthorizedBuilder], fields: []legacyField{
 		{name: "builder_account_id", lite: "ba", typ: "address", kind: "primitive", list: false, optional: false, nullable: false},
@@ -10798,6 +10829,7 @@ var legacyTable = []legacyModel{
 	}},
 	{name: "ChaseOrderState", fresh: func() (any, any) { return new(ChaseOrderState), new(legacyChaseOrderState) }, fast: func(b []byte, v any) error { return unmarshalChaseOrderState(b, v.(*ChaseOrderState)) }, lite: func(b []byte, v any) error { return unmarshalLiteChaseOrderState(b, v.(*ChaseOrderState)) }, toLite: wirejson.ToLite[ChaseOrderState], fields: []legacyField{
 		{name: "reprice_count", lite: "rc", typ: "uint32", kind: "primitive", list: false, optional: false, nullable: false},
+		{name: "last_price", lite: "lp", typ: "string", kind: "decimal", list: false, optional: false, nullable: false},
 	}},
 	{name: "ClientTier", fresh: func() (any, any) { return new(ClientTier), new(legacyClientTier) }, fast: func(b []byte, v any) error { return unmarshalClientTier(b, v.(*ClientTier)) }, lite: func(b []byte, v any) error { return unmarshalLiteClientTier(b, v.(*ClientTier)) }, toLite: wirejson.ToLite[ClientTier], fields: []legacyField{
 		{name: "tier", lite: "t", typ: "uint8", kind: "primitive", list: false, optional: false, nullable: false},
@@ -11610,6 +11642,7 @@ var legacyTable = []legacyModel{
 		return unmarshalLiteApiAlgoSubOrderHistoryResponseInput(b, v.(*ApiAlgoSubOrderHistoryResponseInput))
 	}, toLite: wirejson.ToLite[ApiAlgoSubOrderHistoryResponseInput], fields: []legacyField{
 		{name: "result", lite: "r", typ: "OrderInput", kind: "struct", list: true, optional: false, nullable: true},
+		{name: "next", lite: "n", typ: "string", kind: "primitive", list: false, optional: false, nullable: false},
 	}},
 	{name: "ApiBulkOrdersRequestInput", fresh: func() (any, any) { return new(ApiBulkOrdersRequestInput), new(legacyApiBulkOrdersRequestInput) }, fast: func(b []byte, v any) error {
 		return unmarshalApiBulkOrdersRequestInput(b, v.(*ApiBulkOrdersRequestInput))
