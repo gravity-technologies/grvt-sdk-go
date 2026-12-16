@@ -127,6 +127,8 @@ const (
 	CodeNotionalBelowMinimum = 2066
 	// CodePositionClosingNotionalBelowMinimum is 2067 (HTTP 400): Order below minimum notional. Please try reducing your position again with a higher price or size.
 	CodePositionClosingNotionalBelowMinimum = 2067
+	// CodeOrderSizeTooLarge is 2068 (HTTP 400): Order size too large
+	CodeOrderSizeTooLarge = 2068
 	// CodeLiquidationOrderNotSupported is 2070 (HTTP 400): Liquidation Order is not supported
 	CodeLiquidationOrderNotSupported = 2070
 	// CodeInsufficientMargin is 2080 (HTTP 400): Insufficient margin to create order
@@ -598,6 +600,7 @@ var errorTable = ErrorTable{
 	{Code: CodeInvalidContractGrainSize, Name: "InvalidContractGrainSize", Status: 400, Message: "Order size too granular", Retryable: false},
 	{Code: CodeNotionalBelowMinimum, Name: "NotionalBelowMinimum", Status: 400, Message: "Order below minimum notional. Please try again with a higher price or size.", Retryable: false},
 	{Code: CodePositionClosingNotionalBelowMinimum, Name: "PositionClosingNotionalBelowMinimum", Status: 400, Message: "Order below minimum notional. Please try reducing your position again with a higher price or size.", Retryable: false},
+	{Code: CodeOrderSizeTooLarge, Name: "OrderSizeTooLarge", Status: 400, Message: "Order size too large", Retryable: false},
 	{Code: CodeLiquidationOrderNotSupported, Name: "LiquidationOrderNotSupported", Status: 400, Message: "Liquidation Order is not supported", Retryable: false},
 	{Code: CodeInsufficientMargin, Name: "InsufficientMargin", Status: 400, Message: "Insufficient margin to create order", Retryable: false},
 	{Code: CodeMaximumPositionSizeExceeded, Name: "MaximumPositionSizeExceeded", Status: 400, Message: "Order Fill would result in exceeding maximum position size", Retryable: false},
