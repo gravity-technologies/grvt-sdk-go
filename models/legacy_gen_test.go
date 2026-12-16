@@ -4423,6 +4423,7 @@ type legacyFill struct {
 	RfqID             string              `json:"rfq_id,omitempty"`
 	CounterpartyType  RfqCounterpartyType `json:"counterparty_type,omitempty"`
 	FillType          FillType            `json:"fill_type,omitempty"`
+	AlgoOrderID       string              `json:"algo_order_id,omitempty"`
 }
 
 func (v *legacyFill) UnmarshalJSON(data []byte) error {
@@ -10906,6 +10907,7 @@ var legacyTable = []legacyModel{
 		{name: "rfq_id", lite: "ri", typ: "uint128", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "counterparty_type", lite: "ct", typ: "RfqCounterpartyType", kind: "enum", list: false, optional: true, nullable: false},
 		{name: "fill_type", lite: "ft", typ: "FillType", kind: "enum", list: false, optional: true, nullable: false},
+		{name: "algo_order_id", lite: "ao", typ: "uint128", kind: "primitive", list: false, optional: true, nullable: false},
 	}},
 	{name: "FundingAccountSummary", fresh: func() (any, any) { return new(FundingAccountSummary), new(legacyFundingAccountSummary) }, fast: func(b []byte, v any) error { return unmarshalFundingAccountSummary(b, v.(*FundingAccountSummary)) }, lite: func(b []byte, v any) error { return unmarshalLiteFundingAccountSummary(b, v.(*FundingAccountSummary)) }, toLite: wirejson.ToLite[FundingAccountSummary], fields: []legacyField{
 		{name: "main_account_id", lite: "ma", typ: "address", kind: "primitive", list: false, optional: false, nullable: false},
