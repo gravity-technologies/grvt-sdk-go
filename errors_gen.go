@@ -95,6 +95,8 @@ const (
 	CodeMarketOrderWithLimitPrice = 2020
 	// CodeLimitOrderWithoutLimitPrice is 2021 (HTTP 400): Limit Order must always be supplied with a limit price
 	CodeLimitOrderWithoutLimitPrice = 2021
+	// CodeOrderPriceTooLarge is 2022 (HTTP 400): Order price too large
+	CodeOrderPriceTooLarge = 2022
 	// CodeInvalidTimeInForceOrderbook is 2030 (HTTP 400): Orderbook Orders must have a TimeInForce of GTT/IOC/FOK
 	CodeInvalidTimeInForceOrderbook = 2030
 	// CodeInvalidTimeInForceRFQ is 2031 (HTTP 400): RFQ Orders must have a TimeInForce of GTT/AON/IOC/FOK
@@ -584,6 +586,7 @@ var errorTable = ErrorTable{
 	{Code: CodeClientOrderIDRepeats, Name: "ClientOrderIDRepeats", Status: 400, Message: "Client Order ID repeats with the last order", Retryable: false},
 	{Code: CodeMarketOrderWithLimitPrice, Name: "MarketOrderWithLimitPrice", Status: 400, Message: "Market Order must always be supplied without a limit price", Retryable: false},
 	{Code: CodeLimitOrderWithoutLimitPrice, Name: "LimitOrderWithoutLimitPrice", Status: 400, Message: "Limit Order must always be supplied with a limit price", Retryable: false},
+	{Code: CodeOrderPriceTooLarge, Name: "OrderPriceTooLarge", Status: 400, Message: "Order price too large", Retryable: false},
 	{Code: CodeInvalidTimeInForceOrderbook, Name: "InvalidTimeInForceOrderbook", Status: 400, Message: "Orderbook Orders must have a TimeInForce of GTT/IOC/FOK", Retryable: false},
 	{Code: CodeInvalidTimeInForceRFQ, Name: "InvalidTimeInForceRFQ", Status: 400, Message: "RFQ Orders must have a TimeInForce of GTT/AON/IOC/FOK", Retryable: false},
 	{Code: CodePostOnlyWhenTakerOrder, Name: "PostOnlyWhenTakerOrder", Status: 400, Message: "Post Only can only be set to true for GTT/AON orders", Retryable: false},
