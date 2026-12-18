@@ -427,6 +427,8 @@ const (
 	CodeVaultInvestAlreadyExecuted = 7028
 	// CodeVaultInvestSourceNeedsSpotTransfers is 7035 (HTTP 400): Spot transfers are not enabled, so only the funding account or the futures wallet of a trading account, in USDT, can pay this investment.
 	CodeVaultInvestSourceNeedsSpotTransfers = 7035
+	// CodeVaultAmountInvalid is 7041 (HTTP 400): The vault invest or redeem amount is invalid.
+	CodeVaultAmountInvalid = 7041
 	// CodeUnknownTransactionType is 7100 (HTTP 500): Unknown transaction type
 	CodeUnknownTransactionType = 7100
 	// CodeTransferAccountNotFound is 7101 (HTTP 400): Transfer account not found
@@ -752,6 +754,7 @@ var errorTable = ErrorTable{
 	{Code: CodeVaultConversionZeroOutput, Name: "VaultConversionZeroOutput", Status: 400, Message: "The conversion would pay out nothing: the exchange rate or the amount is too small.", Retryable: false},
 	{Code: CodeVaultInvestAlreadyExecuted, Name: "VaultInvestAlreadyExecuted", Status: 400, Message: "This signed vault investment has already been executed. Sign a new one to invest again.", Retryable: false},
 	{Code: CodeVaultInvestSourceNeedsSpotTransfers, Name: "VaultInvestSourceNeedsSpotTransfers", Status: 400, Message: "Spot transfers are not enabled, so only the funding account or the futures wallet of a trading account, in USDT, can pay this investment.", Retryable: false},
+	{Code: CodeVaultAmountInvalid, Name: "VaultAmountInvalid", Status: 400, Message: "The vault invest or redeem amount is invalid.", Retryable: false},
 	{Code: CodeUnknownTransactionType, Name: "UnknownTransactionType", Status: 500, Message: "Unknown transaction type", Retryable: false},
 	{Code: CodeTransferAccountNotFound, Name: "TransferAccountNotFound", Status: 400, Message: "Transfer account not found", Retryable: false},
 	{Code: CodeTransferSubAccountNotFound, Name: "TransferSubAccountNotFound", Status: 400, Message: "Transfer sub-account not found", Retryable: false},
