@@ -485,7 +485,7 @@ func (e FundingRateAggregationType) Code() (int64, bool) {
 // String returns the wire value.
 func (e FundingRateAggregationType) String() string { return string(e) }
 
-// FundingType Kind of a funding payment record
+// FundingType Kind of a funding record: regular funding, or special funding (a dividend)
 type FundingType string
 
 const (

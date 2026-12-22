@@ -1280,15 +1280,16 @@ func (v *legacyApiFundingPaymentHistoryResponse) UnmarshalJSON(data []byte) erro
 }
 
 type legacyApiFundingRate struct {
-	Instrument             string    `json:"instrument"`
-	FundingRate            *Decimal  `json:"funding_rate,omitempty"`
-	FundingTime            time.Time `json:"funding_time"`
-	MarkPrice              Decimal   `json:"mark_price"`
-	FundingRate8HAvg       *Decimal  `json:"funding_rate_8_h_avg,omitempty"`
-	FundingIntervalHours   uint8     `json:"funding_interval_hours"`
-	FundingRateLongAprPct  *Decimal  `json:"funding_rate_long_apr_pct,omitempty"`
-	FundingRateShortAprPct *Decimal  `json:"funding_rate_short_apr_pct,omitempty"`
-	FundingMultiplier      *uint8    `json:"funding_multiplier,omitempty"`
+	Instrument             string      `json:"instrument"`
+	FundingRate            *Decimal    `json:"funding_rate,omitempty"`
+	FundingTime            time.Time   `json:"funding_time"`
+	MarkPrice              Decimal     `json:"mark_price"`
+	FundingRate8HAvg       *Decimal    `json:"funding_rate_8_h_avg,omitempty"`
+	FundingIntervalHours   uint8       `json:"funding_interval_hours"`
+	FundingRateLongAprPct  *Decimal    `json:"funding_rate_long_apr_pct,omitempty"`
+	FundingRateShortAprPct *Decimal    `json:"funding_rate_short_apr_pct,omitempty"`
+	FundingMultiplier      *uint8      `json:"funding_multiplier,omitempty"`
+	FundingType            FundingType `json:"funding_type"`
 }
 
 func (v *legacyApiFundingRate) UnmarshalJSON(data []byte) error {
@@ -1300,6 +1301,7 @@ func (v *legacyApiFundingRate) UnmarshalJSON(data []byte) error {
 		FundingTime          requiredField[wireTimestamp] `json:"funding_time"`
 		MarkPrice            requiredField[Decimal]       `json:"mark_price"`
 		FundingIntervalHours requiredField[uint8]         `json:"funding_interval_hours"`
+		FundingType          requiredField[FundingType]   `json:"funding_type"`
 	}{alias: &decoded}
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
@@ -1320,17 +1322,22 @@ func (v *legacyApiFundingRate) UnmarshalJSON(data []byte) error {
 		return missingJSONField("ApiFundingRate.funding_interval_hours")
 	}
 	decoded.FundingIntervalHours = wire.FundingIntervalHours.value
+	if !wire.FundingType.present {
+		return missingJSONField("ApiFundingRate.funding_type")
+	}
+	decoded.FundingType = wire.FundingType.value
 	*v = legacyApiFundingRate(decoded)
 	return nil
 }
 
 type legacyApiFundingRateRequest struct {
-	Instrument string                     `json:"instrument"`
-	StartTime  *time.Time                 `json:"start_time,omitempty"`
-	EndTime    *time.Time                 `json:"end_time,omitempty"`
-	Limit      *uint32                    `json:"limit,omitempty"`
-	Cursor     string                     `json:"cursor,omitempty"`
-	AggType    FundingRateAggregationType `json:"agg_type,omitempty"`
+	Instrument   string                     `json:"instrument"`
+	StartTime    *time.Time                 `json:"start_time,omitempty"`
+	EndTime      *time.Time                 `json:"end_time,omitempty"`
+	Limit        *uint32                    `json:"limit,omitempty"`
+	Cursor       string                     `json:"cursor,omitempty"`
+	AggType      FundingRateAggregationType `json:"agg_type,omitempty"`
+	FundingTypes []FundingType              `json:"funding_types,omitempty"`
 }
 
 func (v *legacyApiFundingRateRequest) UnmarshalJSON(data []byte) error {
@@ -10063,6 +10070,7 @@ var legacyTable = []legacyModel{
 		{name: "funding_rate_long_apr_pct", lite: "fr2", typ: "string", kind: "decimal", list: false, optional: true, nullable: false},
 		{name: "funding_rate_short_apr_pct", lite: "fr3", typ: "string", kind: "decimal", list: false, optional: true, nullable: false},
 		{name: "funding_multiplier", lite: "fm", typ: "uint8", kind: "primitive", list: false, optional: true, nullable: false},
+		{name: "funding_type", lite: "ft1", typ: "FundingType", kind: "enum", list: false, optional: false, nullable: false},
 	}},
 	{name: "ApiFundingRateRequest", fresh: func() (any, any) { return new(ApiFundingRateRequest), new(legacyApiFundingRateRequest) }, fast: func(b []byte, v any) error { return unmarshalApiFundingRateRequest(b, v.(*ApiFundingRateRequest)) }, lite: func(b []byte, v any) error { return unmarshalLiteApiFundingRateRequest(b, v.(*ApiFundingRateRequest)) }, toLite: wirejson.ToLite[ApiFundingRateRequest], fields: []legacyField{
 		{name: "instrument", lite: "i", typ: "asset", kind: "primitive", list: false, optional: false, nullable: false},
@@ -10071,6 +10079,7 @@ var legacyTable = []legacyModel{
 		{name: "limit", lite: "l", typ: "uint32", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "cursor", lite: "c", typ: "string", kind: "primitive", list: false, optional: true, nullable: false},
 		{name: "agg_type", lite: "at", typ: "FundingRateAggregationType", kind: "enum", list: false, optional: true, nullable: false},
+		{name: "funding_types", lite: "ft", typ: "FundingType", kind: "enum", list: true, optional: true, nullable: true},
 	}},
 	{name: "ApiFundingRateResponse", fresh: func() (any, any) { return new(ApiFundingRateResponse), new(legacyApiFundingRateResponse) }, fast: func(b []byte, v any) error { return unmarshalApiFundingRateResponse(b, v.(*ApiFundingRateResponse)) }, lite: func(b []byte, v any) error {
 		return unmarshalLiteApiFundingRateResponse(b, v.(*ApiFundingRateResponse))

@@ -7837,6 +7837,8 @@ type ApiFundingRate struct {
 	FundingRateShortAprPct *Decimal `json:"funding_rate_short_apr_pct,omitempty"`
 	// Stable perps only: days of funding the charge covered, 3 on the triple day, else 1. Absent for other kinds.
 	FundingMultiplier *uint8 `json:"funding_multiplier,omitempty"`
+	// REGULAR for the funding interval's rate; SPECIAL for a special funding (a dividend). Per unit, a SPECIAL row pays `funding_rate / 100 x mark_price`, signed...
+	FundingType FundingType `json:"funding_type"`
 }
 
 func (v ApiFundingRate) MarshalJSON() ([]byte, error) {
@@ -7869,11 +7871,13 @@ func fieldApiFundingRate(key []byte) int {
 		return 7
 	case "funding_multiplier":
 		return 8
+	case "funding_type":
+		return 9
 	}
 	return wirejson.FoldedIndex(key, foldedApiFundingRate[:])
 }
 
-var foldedApiFundingRate = [...]string{"INSTRUMENT", "FUNDING_RATE", "FUNDING_TIME", "MARK_PRICE", "FUNDING_RATE_8_H_AVG", "FUNDING_INTERVAL_HOURS", "FUNDING_RATE_LONG_APR_PCT", "FUNDING_RATE_SHORT_APR_PCT", "FUNDING_MULTIPLIER"}
+var foldedApiFundingRate = [...]string{"INSTRUMENT", "FUNDING_RATE", "FUNDING_TIME", "MARK_PRICE", "FUNDING_RATE_8_H_AVG", "FUNDING_INTERVAL_HOURS", "FUNDING_RATE_LONG_APR_PCT", "FUNDING_RATE_SHORT_APR_PCT", "FUNDING_MULTIPLIER", "FUNDING_TYPE"}
 
 func fieldLiteApiFundingRate(key []byte) int {
 	switch string(key) {
@@ -7895,6 +7899,8 @@ func fieldLiteApiFundingRate(key []byte) int {
 		return 7
 	case "fm":
 		return 8
+	case "ft1":
+		return 9
 	}
 	return -1
 }
@@ -7984,6 +7990,14 @@ func decodeApiFundingRate(r *wirejson.Reader, v *ApiFundingRate) error {
 			if err := wirejson.DecodeUintPtr(r, &v.FundingMultiplier); err != nil {
 				return wirejson.At(err, "ApiFundingRate", "funding_multiplier")
 			}
+		case 9:
+			seen |= 1 << 9
+			if r.Next() == 'n' {
+				return wirejson.At(wirejson.ErrNull, "ApiFundingRate", "funding_type")
+			}
+			if err := wirejson.DecodeString(r, &v.FundingType); err != nil {
+				return wirejson.At(err, "ApiFundingRate", "funding_type")
+			}
 		default:
 			if err := r.Skip(); err != nil {
 				return err
@@ -8001,6 +8015,9 @@ func decodeApiFundingRate(r *wirejson.Reader, v *ApiFundingRate) error {
 	}
 	if seen&(1<<5) == 0 {
 		return missingJSONField("ApiFundingRate.funding_interval_hours")
+	}
+	if seen&(1<<9) == 0 {
+		return missingJSONField("ApiFundingRate.funding_type")
 	}
 	*out = *v
 	return nil
@@ -8086,6 +8103,9 @@ func liteFromApiFundingRate(r *wirejson.Reader, out []byte) ([]byte, error) {
 		case "funding_multiplier":
 			out = append(out, "\"fm\":"...)
 			out, err = r.AppendRaw(out)
+		case "funding_type":
+			out = append(out, "\"ft1\":"...)
+			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiFundingRate", key)
 		}
@@ -8110,6 +8130,8 @@ type ApiFundingRateRequest struct {
 	Cursor string `json:"cursor,omitempty"`
 	// Aggregation method for historical funding rate observations. Defaults to using the instrument-specific funding interval.
 	AggType FundingRateAggregationType `json:"agg_type,omitempty"`
+	// Which funding records to return, newest first in one list. Defaults to REGULAR. SPECIAL (dividends) has no aggregation, so it is only allowed with...
+	FundingTypes []FundingType `json:"funding_types,omitempty"`
 }
 
 func (v ApiFundingRateRequest) MarshalJSON() ([]byte, error) {
@@ -8138,11 +8160,13 @@ func fieldApiFundingRateRequest(key []byte) int {
 		return 4
 	case "agg_type":
 		return 5
+	case "funding_types":
+		return 6
 	}
 	return wirejson.FoldedIndex(key, foldedApiFundingRateRequest[:])
 }
 
-var foldedApiFundingRateRequest = [...]string{"INSTRUMENT", "START_TIME", "END_TIME", "LIMIT", "CURSOR", "AGG_TYPE"}
+var foldedApiFundingRateRequest = [...]string{"INSTRUMENT", "START_TIME", "END_TIME", "LIMIT", "CURSOR", "AGG_TYPE", "FUNDING_TYPES"}
 
 func fieldLiteApiFundingRateRequest(key []byte) int {
 	switch string(key) {
@@ -8158,6 +8182,8 @@ func fieldLiteApiFundingRateRequest(key []byte) int {
 		return 4
 	case "at":
 		return 5
+	case "ft":
+		return 6
 	}
 	return -1
 }
@@ -8222,6 +8248,10 @@ func decodeApiFundingRateRequest(r *wirejson.Reader, v *ApiFundingRateRequest) e
 		case 5:
 			if err := wirejson.DecodeString(r, &v.AggType); err != nil {
 				return wirejson.At(err, "ApiFundingRateRequest", "agg_type")
+			}
+		case 6:
+			if err := wirejson.DecodeStringList(r, &v.FundingTypes); err != nil {
+				return wirejson.At(err, "ApiFundingRateRequest", "funding_types")
 			}
 		default:
 			if err := r.Skip(); err != nil {
@@ -8308,6 +8338,9 @@ func liteFromApiFundingRateRequest(r *wirejson.Reader, out []byte) ([]byte, erro
 			out, err = r.AppendRaw(out)
 		case "agg_type":
 			out = append(out, "\"at\":"...)
+			out, err = r.AppendRaw(out)
+		case "funding_types":
+			out = append(out, "\"ft\":"...)
 			out, err = r.AppendRaw(out)
 		default:
 			return nil, wirejson.NoLiteName("ApiFundingRateRequest", key)
