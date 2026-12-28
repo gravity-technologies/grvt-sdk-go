@@ -782,7 +782,7 @@ const (
 	OrderRejectReasonPrivateQuoteRequiresRfq OrderRejectReason = "PRIVATE_QUOTE_REQUIRES_RFQ"
 	// OrderRejectReasonStablePerpRequiresPriceBound a signed slippage bound filled in limit_price is required
 	OrderRejectReasonStablePerpRequiresPriceBound OrderRejectReason = "STABLE_PERP_REQUIRES_PRICE_BOUND"
-	// OrderRejectReasonUnsupportedTriggerBy SFP order only supports trigger_by = index or mid
+	// OrderRejectReasonUnsupportedTriggerBy The trigger price type is not supported for this instrument
 	OrderRejectReasonUnsupportedTriggerBy OrderRejectReason = "UNSUPPORTED_TRIGGER_BY"
 	// OrderRejectReasonRfqNotFound the order was rejected because the referenced RFQ could not be found
 	OrderRejectReasonRfqNotFound OrderRejectReason = "RFQ_NOT_FOUND"
